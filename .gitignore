@@ -33,4 +33,7 @@ desktop.ini
 *.swp
 *.swo
 
+# Claude Code local settings (personal, not for sharing)
+.claude/settings.local.json
+
 # Git objects (nested repos already removed)
