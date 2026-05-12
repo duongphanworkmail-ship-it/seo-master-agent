@@ -1,0 +1,36 @@
+# Environment & secrets
+.env
+*.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+
+# Excel temp files
+~$*.xlsx
+~$*.xls
+
+# Word temp files
+~$*.docx
+
+# Output docs (binary, tracked separately if needed)
+.claude/seo-workspace/output/docs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git objects (nested repos already removed)

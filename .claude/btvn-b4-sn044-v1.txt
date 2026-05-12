@@ -1,0 +1,3166 @@
+ ▐▛███▜▌   Claude Code v2.1.139
+▝▜█████▛▘  Sonnet 4.6 · Claude Team
+  ▘▘ ▝▝    D:\Claude Code
+
+❯ /plan lên kế hoạch từng bước đáp ứng nhu cầu sau: Thiết Kế và Triển Khai SEO  
+Master Agent với Sub-Agents Tự Động Hóa                                         
+Mục Tiêu:                                                                       
+Tạo một SEO Master Agent (agent chính) để quản lý và điều phối toàn bộ quy      
+trình SEO cho một website, từ nghiên cứu ban đầu đến monitoring liên tục. Agent 
+ chính sẽ sử dụng 4 sub-agents chuyên biệt để phân chia nhiệm vụ, đảm bảo hiệu  
+quả, khả năng mở rộng và tích hợp với các công cụ hiện có (như SerpAPI qua      
+scripts/serpapi_helpers.py). Hệ thống phải hỗ trợ cả quy trình end-to-end (full 
+ pipeline) và chạy riêng lẻ từng sub-agent.                                     
+                                                                                
+Yêu Cầu Chính:                                                                  
+                                                                                
+Ngôn Ngữ và Framework: Sử dụng Python với framework như LangChain hoặc CrewAI   
+để xây dựng agents. Tích hợp với các scripts hiện có (serpapi_helpers.py) và    
+tuân thủ standards (content-seo-standards.md, on-page-seo-standards.md, v.v.).  
+Tính Năng Cốt Lõi:                                                              
+Agent chính (Master Agent) nhận input từ người dùng (ví dụ: URL website, niche, 
+ seed keywords) và điều phối sub-agents theo workflow.                          
+Mỗi sub-agent là một agent độc lập, có thể chạy song song hoặc tuần tự.         
+Output phải là file Markdown/JSON dễ đọc, với báo cáo tổng hợp và khuyến nghị   
+hành động.                                                                      
+Hỗ trợ monitoring tự động (alerts khi ranking drop, algorithm updates).         
+Tích Hợp Dữ Liệu: Sử dụng SerpAPI cho nghiên cứu (Google Search, Autocomplete,  
+Trends). Kết nối với Google Analytics/Search Console nếu có.                    
+Bảo Mật và Giới Hạn: Không lưu trữ API keys trong code; sử dụng environment     
+variables. Giới hạn rate limits của SerpAPI (thường 100 requests/ngày cho free  
+tier).                                                                          
+Đánh Giá: Sau mỗi nhiệm vụ, agent phải tự đánh giá hiệu quả (ví dụ: coverage    
+score cho topical map, ranking improvements).                                   
+Cấu Trúc Sub-Agents (4 Sub-Agents Chính):                                       
+                                                                                
+🔍 Sub-Agent 1: Keyword & Market Researcher                                     
+                                                                                
+Chức Năng: Phân tích thị trường, mở rộng từ khóa, phân tích đối thủ và SERP.    
+Skills Tích Hợp: keyword-research, competitor-analysis, serp-analysis.          
+Input: Seed keywords, niche, competitor URLs.                                   
+Output: Keyword strategy document (CSV/JSON với intent, KD, priority), content  
+gaps, SERP insights.                                                            
+Workflow Nội Bộ:                                                                
+Chạy keyword-research để mở rộng từ khóa.                                       
+Song song: competitor-analysis để tìm content gaps.                             
+serp-analysis cho top keywords để xác định content format.                      
+Thời Gian Dự Kiến: 4-6 giờ cho niche mới.                                       
+Công Cụ: SerpAPI (Autocomplete, Google Search).                                 
+🏗️ Sub-Agent 2: Content Architect                                               
+                                                                                
+Chức Năng: Xây dựng kiến trúc nội dung, thiết kế topic clusters và tạo content  
+briefs.                                                                         
+Skills Tích Hợp: topical-map-builder, topic-cluster-planner,                    
+content-brief-generator.                                                        
+Input: Seed topic, keyword strategy từ Sub-Agent 1.                             
+Output: Topical map (3 cấp), cluster maps, content briefs (MD files với title,  
+structure, internal links).                                                     
+Workflow Nội Bộ:                                                                
+topical-map-builder để tạo bản đồ chủ đề.                                       
+topic-cluster-planner cho từng main topic.                                      
+content-brief-generator dựa trên SERP analysis.                                 
+Thời Gian Dự Kiến: 8-15 giờ cho topical authority.                              
+Tuân Thủ: topical-authority-standards.md, content-seo-standards.md.             
+⚙️ Sub-Agent 3: On-Page & Technical Optimizer                                   
+                                                                                
+Chức Năng: Audit và tối ưu hóa on-page, kỹ thuật SEO.                           
+Skills Tích Hợp: on-page-optimizer, technical-seo-audit.                        
+Input: URLs, target keywords, content briefs.                                   
+Output: Audit checklists (🔴/🟡/🟢), quick wins, fix recommendations.           
+Workflow Nội Bộ:                                                                
+technical-seo-audit cho toàn site (crawl, index, Core Web Vitals).              
+on-page-optimizer cho từng page (pre/post-publish).                             
+Thời Gian Dự Kiến: 3-5 giờ/site + 30 phút/page.                                 
+Tuân Thủ: on-page-seo-standards.md, technical-seo-checklist.md.                 
+📊 Sub-Agent 4: Performance Monitor & Analyst                                   
+                                                                                
+Chức Năng: Theo dõi ranking, phát hiện issues và tạo báo cáo.                   
+Skills Tích Hợp: rank-tracker, algorithm-update-monitor, seo-report-generator.  
+Input: Keywords, domain, traffic data (từ GA/GSC).                              
+Output: Weekly/monthly reports, alerts (email/slack), recovery plans.           
+Workflow Nội Bộ:                                                                
+rank-tracker hàng tuần.                                                         
+algorithm-update-monitor khi ranking drop.                                      
+seo-report-generator tổng hợp.                                                  
+Thời Gian Dự Kiến: 2-3 giờ/tuần + 1-2 giờ/tháng.                                
+Công Cụ: SerpAPI (Trends, News).                                                
+Workflow Tổng Thể của Master Agent:                                             
+                                                                                
+Giai Đoạn Nghiên Cứu (Tuần 1-2): Trigger Sub-Agent 1 & 2 song song. Output:     
+Keyword strategy + Content architecture.                                        
+Giai Đoạn Tối Ưu (Liên Tục): Trigger Sub-Agent 3 cho audit kỹ thuật và on-page. 
+ Lặp cho mỗi content piece.                                                     
+Giai Đoạn Monitoring (Liên Tục): Trigger Sub-Agent 4 hàng tuần/tháng. Alerts tự 
+ động.                                                                          
+Full Pipeline: Master Agent điều phối tuần tự, với khả năng retry nếu lỗi (ví   
+dụ: API rate limit).                                                            
+Data Flow: Sub-Agent 1 → Sub-Agent 2 → Sub-Agent 3 → Sub-Agent 4. Tích hợp      
+internal links từ Sub-Agent 2 vào Sub-Agent 3.                                  
+Bước Triển Khai:                                                                
+                                                                                
+Thiết Kế Agent: Sử dụng LangChain để tạo Master Agent với tool calling cho      
+sub-agents. Mỗi sub-agent là một chain với prompts dựa trên skills hiện có.     
+Tích Hợp Scripts: Import serpapi_helpers.py vào sub-agents cần SerpAPI.         
+Testing: Chạy từng sub-agent riêng lẻ với input mẫu, sau đó test full pipeline. 
+UI/Interface: Tạo CLI hoặc web UI (Flask/Streamlit) để người dùng input và xem  
+output.                                                                         
+Mở Rộng: Thêm sub-agents mới (ví dụ: Backlink Builder) nếu cần.                 
+Đánh Giá: Sau triển khai, đo lường hiệu quả qua ranking improvements và         
+coverage score.                                                                 
+Ví Dụ Sử Dụng:                                                                  
+                                                                                
+Input: "Xây dựng SEO cho website về phòng họp trực tuyến, seed keyword: 'phòng  
+họp trực tuyến'."                                                               
+Output: Báo cáo tổng hợp với keyword strategy, topical map, audit results và    
+monitoring alerts.                                                              
+  ⎿  Enabled plan mode
+
+● Let me explore the current project structure first to understand what already
+  exists.
+
+● Explore(Explore project structure and existing files)
+  ⎿  Done (31 tool uses · 54.5k tokens · 1m 31s)
+  (ctrl+o to expand)
+
+● Tôi đã khám phá toàn bộ codebase. Đây là kế hoạch chi tiết:
+
+  ---
+  Kế Hoạch Triển Khai SEO Master Agent
+
+  Phân Tích Hiện Trạng
+
+  Workspace hiện có (seo-workspace/) đã có đầy đủ:
+  - 11 skill files (MD prompt templates cho Claude)
+  - 5 standards files (chuẩn SEO tham chiếu)
+  - serpapi_helpers.py (482 dòng, 14 functions API)
+  - full-seo-pipeline.md (workflow thủ công)
+
+  Vấn đề hiện tại: Toàn bộ là thủ công — người dùng phải tự gọi từng skill trong
+   Claude Code. Mục tiêu: xây Python agent system tự động hóa toàn bộ pipeline.
+
+  ---
+  Framework: LangChain + Claude API
+
+  Chọn LangChain + langchain-anthropic vì:
+  - Tool calling chính xác, dễ pipe data giữa agents
+  - Hỗ trợ Claude (claude-sonnet-4-6) natively
+  - Mature ecosystem, dễ debug hơn CrewAI
+  - Tích hợp tốt với serpapi_helpers.py hiện có
+
+  ---
+  Cấu Trúc Thư Mục Mới
+
+  seo-workspace/
+  ├── agents/
+  │   ├── __init__.py
+  │   ├── master_agent.py          # Điều phối toàn bộ pipeline
+  │   ├── researcher_agent.py      # Sub-Agent 1: Keyword & Market
+  │   ├── architect_agent.py       # Sub-Agent 2: Content Architecture
+  │   ├── optimizer_agent.py       # Sub-Agent 3: On-Page & Technical
+  │   └── monitor_agent.py         # Sub-Agent 4: Performance Monitor
+  ├── tools/
+  │   ├── __init__.py
+  │   ├── serpapi_tools.py         # LangChain @tool wrappers cho
+  serpapi_helpers.py
+  │   └── file_tools.py            # Đọc/ghi file, load standards/skills
+  ├── prompts/
+  │   ├── researcher_prompt.py     # Prompt từ skills: keyword-research,
+  serp-analysis, competitor-analysis
+  │   ├── architect_prompt.py      # Prompt từ skills: topical-map-builder,
+  topic-cluster-planner, content-brief
+  │   ├── optimizer_prompt.py      # Prompt từ skills: on-page-optimizer,
+  technical-seo-audit
+  │   └── monitor_prompt.py        # Prompt từ skills: rank-tracker,
+  algorithm-update-monitor, seo-report
+  ├── config.py                    # Load .env, constants, agent settings
+  ├── main.py                      # CLI entry point
+  ├── app.py                       # Streamlit UI (tùy chọn)
+  ├── scripts/
+  │   ├── serpapi_helpers.py       # GIỮ NGUYÊN — không chỉnh sửa
+  │   └── requirements.txt         # CẬP NHẬT thêm LangChain deps
+  └── output/
+      ├── reports/                 # Báo cáo tổng hợp từ Master Agent
+      └── briefs/                  # Content briefs từ Sub-Agent 2
+
+  ---
+  Các Bước Triển Khai (Theo Thứ Tự)
+
+  Bước 1 — Cập Nhật Dependencies
+
+  File: scripts/requirements.txt
+
+  Thêm:
+  langchain>=0.3.0
+  langchain-anthropic>=0.3.0
+  langchain-core>=0.3.0
+  anthropic>=0.40.0
+  pydantic>=2.0.0
+  streamlit>=1.40.0
+
+  ---
+  Bước 2 — Config Management
+
+  File: config.py
+
+  - Load SERPAPI_KEY, ANTHROPIC_API_KEY từ .env
+  - Constants: model name, output paths, rate limit settings
+  - Validate env vars khi khởi động
+
+  ---
+  Bước 3 — LangChain Tools (Wrap serpapi_helpers.py)
+
+  File: tools/serpapi_tools.py
+
+  Tạo 6 LangChain @tool functions:
+  @tool def keyword_expand_tool(seed_keyword, market) -> dict
+  @tool def serp_fetch_tool(keyword, market) -> dict
+  @tool def competitor_pages_tool(domain, limit) -> dict
+  @tool def rank_check_tool(keywords, domain, market) -> dict
+  @tool def trends_tool(keywords, market) -> dict
+  @tool def algorithm_monitor_tool(keywords, niche, market) -> dict
+
+  File: tools/file_tools.py
+  - Đọc skill MD files và standards files
+  - Ghi output JSON/Markdown
+  - Load kết quả từ sub-agent trước
+
+  ---
+  Bước 4 — Sub-Agent 1: Keyword & Market Researcher
+
+  File: agents/researcher_agent.py
+
+  - Tools: keyword_expand_tool, serp_fetch_tool, competitor_pages_tool,
+  trends_tool
+  - Prompt: Tổng hợp từ skills/keyword-research.md + skills/serp-analysis.md +
+  skills/competitor-analysis.md
+  - Workflow nội bộ:
+    a. keyword_expand_tool → expand seed keywords
+    b. Song song: serp_fetch_tool + competitor_pages_tool
+    c. trends_tool → phân tích trend
+    d. Tổng hợp → scoring intent/KD/priority
+  - Output: output/keyword_strategy.json + output/keyword_strategy.md
+  - Self-evaluation: Coverage score (số lượng intent được cover)
+
+  ---
+  Bước 5 — Sub-Agent 2: Content Architect
+
+  File: agents/architect_agent.py
+
+  - Tools: file_tools (đọc keyword_strategy.json), serp_fetch_tool
+  - Prompt: Tổng hợp từ skills/topical-map-builder.md +
+  skills/topic-cluster-planner.md + skills/content-brief-generator.md
+  - Tuân thủ: standards/topical-authority-standards.md,
+  standards/content-seo-standards.md
+  - Workflow nội bộ:
+    a. Đọc keyword strategy từ Sub-Agent 1
+    b. Build topical map 3 cấp (Seed → Main Topics → Sub-topics)
+    c. Song song: tạo cluster maps cho mỗi main topic
+    d. Generate content briefs dựa trên SERP analysis
+  - Output: output/topical_map.json + output/briefs/*.md (1 file/topic)
+  - Self-evaluation: Topical coverage score (% nodes có content brief)
+
+  ---
+  Bước 6 — Sub-Agent 3: On-Page & Technical Optimizer
+
+  File: agents/optimizer_agent.py
+
+  - Tools: file_tools (đọc content briefs), serp_fetch_tool
+  - Prompt: Tổng hợp từ skills/on-page-optimizer.md +
+  skills/technical-seo-audit.md
+  - Tuân thủ: standards/on-page-seo-standards.md,
+  standards/technical-seo-checklist.md
+  - Workflow nội bộ:
+    a. Technical audit toàn site (crawlability, indexability, Core Web Vitals)
+    b. On-page audit từng page/brief (9-step checklist)
+    c. Phân loại: 🔴 Critical / 🟡 Warning / 🟢 Good
+  - Output: output/audit_report.md + output/quick_wins.json
+  - Self-evaluation: Fix completion rate (% issues resolved)
+
+  ---
+  Bước 7 — Sub-Agent 4: Performance Monitor & Analyst
+
+  File: agents/monitor_agent.py
+
+  - Tools: rank_check_tool, algorithm_monitor_tool, trends_tool, file_tools
+  - Prompt: Tổng hợp từ skills/rank-tracker.md +
+  skills/algorithm-update-monitor.md + skills/seo-report-generator.md
+  - Workflow nội bộ:
+    a. rank_check_tool → so sánh ranking tuần này vs tuần trước
+    b. Nếu drop > 20%: trigger algorithm_monitor_tool
+    c. Tổng hợp → generate weekly/monthly report
+  - Output: output/reports/weekly_YYYYMMDD.md + output/alerts.json
+  - Self-evaluation: Alert accuracy score
+
+  ---
+  Bước 8 — Master Agent (Orchestrator)
+
+  File: agents/master_agent.py
+
+  Full Pipeline Logic:
+  Phase 1 (Tuần 1-2): Sub-Agent 1 + Sub-Agent 2 (tuần tự — 2 phải đọc output của
+   1)
+  Phase 2 (Liên tục):  Sub-Agent 3 (với mỗi content piece mới)
+  Phase 3 (Hàng tuần): Sub-Agent 4
+
+  Features:
+  - Retry tự động khi API rate limit (exponential backoff)
+  - State persistence: lưu progress vào output/pipeline_state.json
+  - Resume từ điểm dừng (nếu crash giữa chừng)
+  - Final summary report tổng hợp output từ 4 sub-agents
+
+  ---
+  Bước 9 — CLI Entry Point
+
+  File: main.py
+
+  # Full pipeline
+  python main.py full --niche "phòng họp trực tuyến" --keywords "phòng họp trực 
+  tuyến,video conference" --domain "example.com"
+
+  # Từng sub-agent riêng lẻ
+  python main.py research --keywords "phòng họp trực tuyến" --market "vn"
+  python main.py architect --topic "phòng họp trực tuyến"
+  python main.py optimize --url "https://example.com/page"
+  python main.py monitor --domain "example.com" --keywords "kw1,kw2"
+
+  ---
+  Bước 10 — Streamlit UI (Tùy Chọn)
+
+  File: app.py
+
+  - Form nhập: website URL, niche, seed keywords, thị trường
+  - Progress bar real-time theo từng agent
+  - Hiển thị kết quả dạng tabs: Keywords | Topical Map | Audit | Reports
+  - Download buttons cho từng output file
+
+  ---
+  Data Flow Giữa Agents
+
+  [User Input: niche, keywords, domain]
+           │
+           ▼
+  ┌─────────────────────┐
+  │   Sub-Agent 1       │ → output/keyword_strategy.json
+  │   Researcher        │   output/keyword_strategy.md
+  └─────────────────────┘
+           │
+           ▼
+  ┌─────────────────────┐
+  │   Sub-Agent 2       │ → output/topical_map.json
+  │   Architect         │   output/briefs/*.md
+  └─────────────────────┘
+           │
+           ▼
+  ┌─────────────────────┐
+  │   Sub-Agent 3       │ → output/audit_report.md
+  │   Optimizer         │   output/quick_wins.json
+  └─────────────────────┘
+           │
+           ▼
+  ┌─────────────────────┐
+  │   Sub-Agent 4       │ → output/reports/weekly_*.md
+  │   Monitor           │   output/alerts.json
+  └─────────────────────┘
+           │
+           ▼
+  [Master Report: output/master_report_YYYYMMDD.md]
+
+  ---
+  Bảo Mật & Giới Hạn
+
+  - ANTHROPIC_API_KEY thêm vào .env (không bao giờ hardcode)
+  - Rate limit SerpAPI: queue requests với time.sleep(0.5) đã có sẵn trong
+  serpapi_helpers.py
+  - Giới hạn bulk calls: tối đa 20 keywords/lần cho free tier (100 req/ngày)
+  - .env đã có trong .gitignore
+
+  ---
+  Thứ Tự File Cần Tạo (15 files mới)
+
+  ┌─────┬──────────────────────────────┬──────────────────────────────┐
+  │  #  │             File             │            Mô Tả             │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 1   │ scripts/requirements.txt     │ Cập nhật thêm LangChain deps │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 2   │ config.py                    │ Load env vars, constants     │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 3   │ tools/__init__.py            │ Package init                 │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 4   │ tools/serpapi_tools.py       │ 6 LangChain tools            │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 5   │ tools/file_tools.py          │ File I/O tools               │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 6   │ agents/__init__.py           │ Package init                 │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 7   │ prompts/researcher_prompt.py │ System prompt Sub-Agent 1    │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 8   │ prompts/architect_prompt.py  │ System prompt Sub-Agent 2    │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 9   │ prompts/optimizer_prompt.py  │ System prompt Sub-Agent 3    │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 10  │ prompts/monitor_prompt.py    │ System prompt Sub-Agent 4    │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 11  │ agents/researcher_agent.py   │ Sub-Agent 1                  │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 12  │ agents/architect_agent.py    │ Sub-Agent 2                  │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 13  │ agents/optimizer_agent.py    │ Sub-Agent 3                  │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 14  │ agents/monitor_agent.py      │ Sub-Agent 4                  │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 15  │ agents/master_agent.py       │ Master orchestrator          │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 16  │ main.py                      │ CLI entry point              │
+  ├─────┼──────────────────────────────┼──────────────────────────────┤
+  │ 17  │ app.py                       │ Streamlit UI (optional)      │
+  └─────┴──────────────────────────────┴──────────────────────────────┘
+
+  ---
+  Ví Dụ Output Cuối
+
+  Input:
+  niche: "phòng họp trực tuyến"
+  seed keywords: "phòng họp trực tuyến, video conference VN"
+  domain: "example.com"
+
+  Output sau full pipeline:
+  output/
+  ├── keyword_strategy.md          # 50+ keywords với intent/KD/priority
+  ├── keyword_strategy.json
+  ├── topical_map.json             # Map 3 cấp với coverage score
+  ├── briefs/
+  │   ├── phong-hop-truc-tuyen-la-gi.md
+  │   ├── so-sanh-phan-mem-hop-truc-tuyen.md
+  │   └── ...
+  ├── audit_report.md              # Checklist 🔴/🟡/🟢
+  ├── quick_wins.json
+  ├── reports/
+  │   └── weekly_20260512.md
+  ├── alerts.json
+  └── master_report_20260512.md    # Báo cáo tổng hợp
+  ⎿  Error: You are not in plan mode. This tool is only for exiting plan mode 
+     after writing a plan. If your plan was already approved, continue with 
+     implementation.
+
+● Kế hoạch đã sẵn sàng ở trên. Đây là tóm tắt:
+
+  17 files mới sẽ được tạo trong seo-workspace/, build trên serpapi_helpers.py
+  hiện có:
+  - Framework: LangChain + Claude API (langchain-anthropic)
+  - 4 Sub-Agents độc lập + 1 Master Agent điều phối
+  - CLI (main.py) + Streamlit UI tùy chọn (app.py)
+  - Data flow tuần tự: Researcher → Architect → Optimizer → Monitor
+
+  Bạn có muốn tôi bắt đầu triển khai không?
+
+✻ Crunched for 3m 5s
+
+❯ bổ sung thêm agents viết contents seo vào kế hoạch                            
+
+● Tôi sẽ bổ sung Sub-Agent 5: Content Writer vào kế hoạch, chèn giữa Agent 2
+  (Architect) và Agent 3 (Optimizer).
+
+  ---
+  Bổ Sung: Sub-Agent 5 — SEO Content Writer
+
+  Vị Trí Trong Pipeline (Cập Nhật)
+
+  Sub-Agent 1 (Researcher)  → keyword_strategy.json
+          ↓
+  Sub-Agent 2 (Architect)   → topical_map.json + briefs/*.md
+          ↓
+  Sub-Agent 5 (Writer) ← MỚI → output/articles/*.md
+          ↓
+  Sub-Agent 3 (Optimizer)   → audit_report.md
+          ↓
+  Sub-Agent 4 (Monitor)     → reports/
+
+  ---
+  Sub-Agent 5: SEO Content Writer
+
+  Chức năng: Nhận content briefs từ Sub-Agent 2 và viết bài chuẩn SEO đầy đủ,
+  sẵn sàng publish.
+
+  Input:
+  - Content brief từ output/briefs/*.md (Sub-Agent 2)
+  - Keyword strategy từ output/keyword_strategy.json (Sub-Agent 1)
+  - SERP patterns (format, word count, heading structure của top 10)
+
+  Tools:
+  - file_tools — đọc briefs + keyword strategy
+  - serp_fetch_tool — kiểm tra format content của top 10 kết quả
+
+  Workflow nội bộ:
+  1. Đọc content brief → xác định target keyword, secondary keywords, structure
+  2. serp_fetch_tool → lấy word count, heading patterns, featured snippet format
+   của top competitors
+  3. Viết bài theo chuẩn (xem bên dưới)
+  4. Self-evaluate: chấm điểm checklist vs content-seo-standards.md
+
+  Chuẩn Viết Bài (theo standards/content-seo-standards.md):
+  - Meta title (45-60 ký tự) + meta description (120-160 ký tự)
+  - H1 duy nhất, chứa main keyword
+  - Target keyword xuất hiện trong 100 từ đầu tiên
+  - Heading structure H2/H3 theo brief
+  - Secondary keywords phân bổ tự nhiên trong body
+  - Internal link placeholders từ topical map ([→ link: tên bài])
+  - FAQ section nếu SERP có featured snippets
+  - E-E-A-T signals (ví dụ: cite nguồn, thêm data thực tế)
+  - CTA ở kết bài
+
+  Tuân thủ: standards/content-seo-standards.md,
+  standards/on-page-seo-standards.md
+
+  Output: output/articles/[keyword-slug].md — mỗi bài là 1 file riêng
+
+  Self-evaluation: Content quality score (% checklist items passed)
+
+  Modes hoạt động:
+  # Viết 1 bài từ 1 brief
+  python main.py write --brief "output/briefs/phong-hop-truc-tuyen-la-gi.md"
+
+  # Viết toàn bộ briefs (batch mode)
+  python main.py write --all-briefs
+
+  # Cải thiện bài có sẵn
+  python main.py write --improve --url "https://example.com/article"
+
+  ---
+  Skill File Mới Cần Tạo
+
+  File: skills/content-writer.md — prompt template định nghĩa role content
+  writer, input schema, quy trình viết bài, output format.
+
+  ---
+  Cập Nhật Danh Sách File (Từ 17 → 19 Files)
+
+  #: ...
+  File: (giữ nguyên 1-14)
+  Mô Tả:
+  ────────────────────────────────────────
+  #: 15
+  File: skills/content-writer.md
+  Mô Tả: MỚI — skill prompt cho content writer
+  ────────────────────────────────────────
+  #: 16
+  File: prompts/writer_prompt.py
+  Mô Tả: MỚI — system prompt Sub-Agent 5
+  ────────────────────────────────────────
+  #: 17
+  File: agents/content_writer_agent.py
+  Mô Tả: MỚI — Sub-Agent 5 implementation
+  ────────────────────────────────────────
+  #: 18
+  File: agents/master_agent.py
+  Mô Tả: Cập nhật pipeline: thêm bước Writer
+  ────────────────────────────────────────
+  #: 19
+  File: main.py
+  Mô Tả: Cập nhật CLI thêm write command
+  ────────────────────────────────────────
+  #: 20
+  File: app.py
+  Mô Tả: Cập nhật UI thêm tab "Content"
+
+  ---
+  Data Flow Cập Nhật
+
+  output/
+  ├── keyword_strategy.md/json     ← Sub-Agent 1
+  ├── topical_map.json             ← Sub-Agent 2
+  ├── briefs/
+  │   ├── phong-hop-truc-tuyen-la-gi.md
+  │   └── ...
+  ├── articles/                    ← Sub-Agent 5 (MỚI)
+  │   ├── phong-hop-truc-tuyen-la-gi.md   # Bài viết hoàn chỉnh
+  │   └── ...
+  ├── audit_report.md              ← Sub-Agent 3 (audit articles/)
+  ├── quick_wins.json
+  ├── reports/weekly_*.md          ← Sub-Agent 4
+  └── master_report_*.md
+
+  ---
+  Tổng cộng 5 sub-agents + 1 master agent, với pipeline đầy đủ từ nghiên cứu →
+  viết bài → tối ưu → monitoring. Bắt đầu triển khai không?
+
+✻ Cooked for 41s
+
+❯ bắt đầu triển khai                                                            
+
+● Bắt đầu triển khai. Trước tiên tôi cần đọc các skill files hiện có để xây dựng
+   prompts chính xác.
+
+  Read 4 files (ctrl+o to expand)
+  ⎿  Loaded seo-workspace\CLAUDE.md
+
+● Tốt, giờ đọc các skill files còn lại.
+
+  Read 8 files (ctrl+o to expand)
+
+● Tôi đã đọc đủ tất cả skill files. Bắt đầu tạo tất cả files cùng lúc theo từng
+  nhóm phụ thuộc.
+
+  Nhóm 1: Foundation files (không có dependency nội bộ)
+
+  Read 2 files (ctrl+o to expand)
+
+● Bắt đầu tạo tất cả files theo từng batch song song.
+
+  Batch 1: Foundation files
+
+● Update(seo-workspace\scripts\requirements.txt)
+  ⎿  Added 6 lines
+      1  google-search-results>=2.4.2
+      2  python-dotenv>=1.0.0
+      3 +langchain>=0.3.0                                                
+      4 +langchain-anthropic>=0.3.0                                      
+      5 +langchain-core>=0.3.0                                           
+      6 +anthropic>=0.40.0                                               
+      7 +pydantic>=2.0.0                                                 
+      8 +streamlit>=1.40.0                                               
+
+● Write(seo-workspace\config.py)
+  ⎿  Wrote 31 lines to seo-workspace\config.py
+         """Global configuration — loads .env and exposes path constants.
+       2 import os
+       3 import sys
+       4 from pathlib import Path
+       5 from dotenv import load_dotenv
+       6 
+       7 BASE_DIR = Path(__file__).parent
+       8 sys.path.insert(0, str(BASE_DIR))
+       9 
+      10 load_dotenv(BASE_DIR / ".env")
+     … +22 lines (ctrl+o to expand)
+
+● Update(seo-workspace\.env.example)
+  ⎿  Added 6 lines, removed 3 lines
+      1 -# Đổi tên file này thành .env và điền API key của bạn           
+      2 -# Lấy API key tại: https://serpapi.com/manage-api-key           
+      3 -SERPAPI_KEY=your_api_key_here                                   
+      1 +# Đổi tên file này thành .env và điền API keys của bạn          
+      2 +# SerpAPI: https://serpapi.com/manage-api-key                   
+      3 +SERPAPI_KEY=your_serpapi_key_here                               
+      4 +                                                                
+      5 +# Anthropic: https://console.anthropic.com/settings/api-keys    
+      6 +ANTHROPIC_API_KEY=your_anthropic_api_key_here                   
+● Batch 2: Tools + package inits + skill file
+
+● Write(seo-workspace\tools\__init__.py)
+  ⎿  Wrote 8 lines to seo-workspace\tools\__init__.py
+      1 from .serpapi_tools import (
+      2     fetch_keyword_research_data,
+      3     fetch_serp_data,
+      4     fetch_competitor_pages,
+      5     fetch_rank_data,
+      6     fetch_algorithm_data,
+      7 )
+      8 from .file_tools import save_markdown, save_json, load_json, load
+        _file, list_files
+
+● Write(seo-workspace\tools\serpapi_tools.py)
+  ⎿  Wrote 38 lines to seo-workspace\tools\serpapi_tools.py
+          sub-agents."""tions around scripts/serpapi_helpers.py — used by
+       2 import sys
+       3 from pathlib import Path
+       4 
+       5 sys.path.insert(0, str(Path(__file__).parent.parent))
+       6 
+       7 from scripts.serpapi_helpers import (
+       8     prepare_keyword_research,
+       9     prepare_serp_analysis,
+      10     prepare_rank_tracker,
+     … +32 lines (ctrl+o to expand)
+
+● Write(seo-workspace\tools\file_tools.py)
+  ⎿  Wrote 35 lines to seo-workspace\tools\file_tools.py
+      1 """File I/O utilities shared across all sub-agents."""
+      2 import json
+      3 from pathlib import Path
+      4 
+      5 
+      6 def save_markdown(content: str, path: Path) -> None:
+      7     path.parent.mkdir(parents=True, exist_ok=True)
+      8     path.write_text(content, encoding="utf-8")
+      9     print(f"  Đã lưu: {path.relative_to(path.parent.parent)}")
+     … +26 lines (ctrl+o to expand)
+
+● Write(seo-workspace\agents\__init__.py)
+  ⎿  Wrote 6 lines to seo-workspace\agents\__init__.py
+      1 from .researcher_agent import ResearcherAgent
+      2 from .architect_agent import ArchitectAgent
+      3 from .writer_agent import WriterAgent
+      4 from .optimizer_agent import OptimizerAgent
+      5 from .monitor_agent import MonitorAgent
+      6 from .master_agent import MasterAgent
+
+● Write(seo-workspace\prompts\__init__.py)
+  ⎿  Wrote 5 lines to seo-workspace\prompts\__init__.py
+      1 from .researcher_prompt import RESEARCHER_SYSTEM_PROMPT
+      2 from .architect_prompt import ARCHITECT_SYSTEM_PROMPT
+      3 from .writer_prompt import WRITER_SYSTEM_PROMPT
+      4 from .optimizer_prompt import OPTIMIZER_SYSTEM_PROMPT
+      5 from .monitor_prompt import MONITOR_SYSTEM_PROMPT
+
+● Write(seo-workspace\skills\content-writer.md)
+  ⎿  Wrote 128 lines to seo-workspace\skills\content-writer.md
+       2 # Skill: content-writer
+       3 > **Tài liệu tham chiếu tiêu chuẩn:**
+         huẩn SEO (metadata, heading, keyword, E-E-A-T)u chuẩn bài viết c
+       5 > - `standards/on-page-seo-standards.md` — Checklist on-page 9 b
+         ước
+         g và URL structureical-authority-standards.md` — Internal linkin
+       7 
+         iefs/[slug].md` làm input cho skill này.tent brief từ `output/br
+       9 
+      10 ## Role
+     … +129 lines (ctrl+o to expand)
+
+● Batch 3: Tất cả prompt files
+
+● Write(seo-workspace\prompts\researcher_prompt.py)
+  ⎿  Wrote 90 lines to seo-workspace\prompts\researcher_prompt.py
+       2 Bạn là Sub-Agent 1: Keyword & Market Researcher — chuyên gia ngh
+         iên cứu từ khóa và phân tích thị trường SEO với 10 năm kinh nghi
+         ệm.
+       4 Nhiệm vụ: Phân tích dữ liệu thực tế từ SerpAPI để xây dựng keywo
+         rd strategy toàn diện cho một niche website.
+       5 
+       7 ## Quy trình phân tích
+       8 ### 1. Phân tích Search Intent
+       9 Phân loại mỗi từ khóa:
+      10 - **I (Informational)**: "X là gì", "cách làm X", "tại sao X"
+     … +95 lines (ctrl+o to expand)
+
+● Write(seo-workspace\prompts\architect_prompt.py)
+  ⎿  Wrote 99 lines to seo-workspace\prompts\architect_prompt.py
+       2 Bạn là Sub-Agent 2: Content Architect — chuyên gia Topical Autho
+         rity và Content Architecture SEO.
+       4 Nhiệm vụ: Từ keyword strategy, xây dựng kiến trúc nội dung gồm T
+         opical Map 3 cấp, Topic Clusters, và Content Briefs.
+       5 
+       7 ## Phần A: Topical Map Builder
+       8 ### Cấu trúc 3 cấp (tuân thủ topical-authority-standards.md)
+          10+ bài, không chồng lấp nhau nhánh): Mỗi nhánh đủ rộng để viết
+      10 - **Cấp 2 — Sub-topics** (3-6 sub-topics/main): Đây là Pillar Pa
+         ges
+     … +98 lines (ctrl+o to expand)
+
+● Write(seo-workspace\prompts\writer_prompt.py)
+  ⎿  Wrote 126 lines to seo-workspace\prompts\writer_prompt.py
+       2 Bạn là Sub-Agent 5: SEO Content Writer — chuyên gia viết nội dun
+         g SEO chuẩn E-E-A-T, kết hợp expertise chuyên ngành với kỹ thuật
+       3  on-page.
+       4 Nhiệm vụ: Từ content brief, viết bài hoàn chỉnh sẵn sàng publish
+       5  — chuẩn SEO và engaging cho người đọc.
+       6 ## Tiêu chuẩn viết bài (content-seo-standards.md)
+       8 ### Metadata (phải có)
+       9 - **Meta Title**: 45-60 ký tự, target keyword ở đầu, có power wo
+      10 - **Meta Description**: 120-160 ký tự, có keyword + benefit rõ r
+         àng + CTA (Tìm hiểu ngay/Xem đầy đủ...)
+     … +126 lines (ctrl+o to expand)
+
+● Write(seo-workspace\prompts\optimizer_prompt.py)
+  ⎿  Wrote 138 lines to seo-workspace\prompts\optimizer_prompt.py
+       2 Bạn là Sub-Agent 3: On-Page & Technical SEO Optimizer — chuyên g
+         ia audit on-page và kỹ thuật SEO.
+       3 
+         thực hiện ngay. toàn diện và đưa ra gợi ý tối ưu cụ thể, có thể 
+       5 
+       6 ## Phần A: On-Page Audit (9 bước — on-page-seo-standards.md)
+       8 ### Bước 1: Search Intent Match (Quan trọng nhất — 15/100 điểm)
+       9 - Content có match đúng intent keyword chính không?
+      10 - Format (how-to/listicle/comparison) có khớp SERP dominant form
+         at không?
+     … +134 lines (ctrl+o to expand)
+
+● Write(seo-workspace\prompts\monitor_prompt.py)
+  ⎿  Wrote 143 lines to seo-workspace\prompts\monitor_prompt.py
+       2 Bạn là Sub-Agent 4: Performance Monitor & Analyst — chuyên gia t
+         heo dõi SEO, phát hiện anomalies và tạo báo cáo.
+       4 Nhiệm vụ: Phân tích dữ liệu ranking và algorithm updates để đưa 
+         ra alerts kịp thời và báo cáo có action items cụ thể.
+       5 
+       7 ## Phần A: Rank Tracker Analysis
+       8 ### Phân loại thay đổi:
+         xuất optimization* (>5 vị trí): Cơ hội push thêm vào top 3 — đề 
+      10 - ↑ **Tăng nhẹ** (1-5 vị trí): Tích cực, duy trì strategy hiện t
+         ại
+     … +146 lines (ctrl+o to expand)
+
+● Batch 4: Agent files (tất cả 5 sub-agents)
+
+● Write(seo-workspace\agents\researcher_agent.py)
+  ⎿  Wrote 122 lines to seo-workspace\agents\researcher_agent.py
+       1 """Sub-Agent 1: Keyword & Market Researcher."""
+       2 import json
+       3 import sys
+       4 from datetime import datetime
+       5 from pathlib import Path
+       6 
+       7 sys.path.insert(0, str(Path(__file__).parent.parent))
+       8 
+       9 from langchain_anthropic import ChatAnthropic
+      10 from langchain_core.messages import HumanMessage, SystemMessage
+     … +123 lines (ctrl+o to expand)
+
+● Write(seo-workspace\agents\architect_agent.py)
+  ⎿  Wrote 148 lines to seo-workspace\agents\architect_agent.py
+         nt briefs."""2: Content Architect — topical map, clusters, conte
+       2 import json
+       3 import re
+       4 import sys
+       5 from datetime import datetime
+       6 from pathlib import Path
+       7 
+       8 sys.path.insert(0, str(Path(__file__).parent.parent))
+       9 
+      10 from langchain_anthropic import ChatAnthropic
+     … +155 lines (ctrl+o to expand)
+
+● Write(seo-workspace\agents\writer_agent.py)
+  ⎿  Wrote 150 lines to seo-workspace\agents\writer_agent.py
+         nt briefs."""5: SEO Content Writer — viết bài chuẩn SEO từ conte
+       2 import re
+       3 import sys
+       4 from datetime import datetime
+       5 from pathlib import Path
+       6 
+       7 sys.path.insert(0, str(Path(__file__).parent.parent))
+       8 
+       9 from langchain_anthropic import ChatAnthropic
+      10 from langchain_core.messages import HumanMessage, SystemMessage
+     … +161 lines (ctrl+o to expand)
+
+● Write(seo-workspace\agents\optimizer_agent.py)
+  ⎿  Wrote 167 lines to seo-workspace\agents\optimizer_agent.py
+       1 """Sub-Agent 3: On-Page & Technical SEO Optimizer."""
+       2 import json
+       3 import sys
+       4 from datetime import datetime
+       5 from pathlib import Path
+       6 
+       7 sys.path.insert(0, str(Path(__file__).parent.parent))
+       8 
+       9 from langchain_anthropic import ChatAnthropic
+      10 from langchain_core.messages import HumanMessage, SystemMessage
+     … +172 lines (ctrl+o to expand)
+
+● Write(seo-workspace\agents\monitor_agent.py)
+  ⎿  Wrote 137 lines to seo-workspace\agents\monitor_agent.py
+       1 """Sub-Agent 4: Performance Monitor & Analyst."""
+       2 import json
+       3 import sys
+       4 from datetime import datetime
+       5 from pathlib import Path
+       6 
+       7 sys.path.insert(0, str(Path(__file__).parent.parent))
+       8 
+       9 from langchain_anthropic import ChatAnthropic
+      10 from langchain_core.messages import HumanMessage, SystemMessage
+     … +143 lines (ctrl+o to expand)
+
+● Batch 5: Master Agent + CLI
+
+● Write(seo-workspace\agents\master_agent.py)
+  ⎿  Wrote 250 lines to seo-workspace\agents\master_agent.py
+       1 """Master Agent — điều phối toàn bộ SEO pipeline."""
+       2 import json
+       3 import sys
+       4 from datetime import datetime
+       5 from pathlib import Path
+       6 
+       7 sys.path.insert(0, str(Path(__file__).parent.parent))
+       8 
+       9 from langchain_anthropic import ChatAnthropic
+      10 from langchain_core.messages import HumanMessage, SystemMessage
+     … +262 lines (ctrl+o to expand)
+
+● Write(seo-workspace\main.py)  ⎿  Wrote 171 lines to seo-workspace\main.py
+       2 """SEO Master Agent — CLI entry point.
+       3 Cách dùng:
+       4   # Full pipeline
+       5   python main.py full --niche "phòng họp trực tuyến" --keywords 
+         "phòng họp trực tuyến,video conference" --domain example.com
+       7   # Từng sub-agent riêng lẻ
+       8   python main.py research  --niche "phòng họp trực tuyến" --keyw
+         ords "phòng họp trực tuyến"
+       9   python main.py architect --topic "phòng họp trực tuyến"
+      10   python main.py write     --brief output/briefs/ten-bai.md
+     … +197 lines (ctrl+o to expand)
+
+● Batch 6: Cập nhật .env và cài dependencies
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(seo-workspace\.env)
+  ⎿  Added 1 line
+      1  SERPAPI_KEY=95fccd06881dbf4d50415e45e10cf8146a5fda4f389104f2857f
+         4c7135f50c90
+      2 +ANTHROPIC_API_KEY=your_anthropic_api_key_here                   
+
+● Giờ cài đặt các thư viện mới:
+
+● Bash(cd "D:\Claude Code\seo-workspace" && pip install langchain
+      langchain-anthropic langchain-core anthropic pydantic --quiet 2>&1 | tail
+      -5)
+  ⎿  /usr/bin/bash: line 1: pip: command not found
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -m pip install langchain
+      langchain-anthropic langchain-core anthropic pydantic --quiet 2>&1 | tail
+      -8)
+  ⎿    WARNING: The script distro.exe is installed in 'C:\Users\duong\AppDa
+     ta\Local\Python\pythoncore-3.14-64\Scripts' which is not on PATH.
+       Consider adding this directory to PATH or, if you prefer to suppress
+     … +9 lines (ctrl+o to expand)
+
+● Dependencies cài xong. Kiểm tra imports:
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "
+      from langchain_anthropic import ChatAnthropic…)
+  ⎿  config.py  OK
+       MODEL         = claude-sonnet-4-6
+       OUTPUT_DIR    = D:\Claude Code\seo-workspace\output
+     … +5 lines (ctrl+o to expand)
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "
+      from prompts import (RESEARCHER_SYSTEM_PROMPT, ARCHITECT_SYSTEM_PROMPT,…)
+  ⎿  Error: Exit code 1
+     Traceback (most recent call last):
+       File "<string>", line 14, in <module>
+         print(f'  ResearcherAgent : {ResearcherAgent.__doc__}')
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+       File "C:\Users\duong\AppData\Local\Python\pythoncore-3.14-64\Lib\encoding
+     s\cp1252.py", line 19, in encode
+         return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+                ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     UnicodeEncodeError: 'charmap' codec can't encode character '\u1ee9' in 
+     position 41: character maps to <undefined>
+     prompts    OK � 5 prompts loaded
+
+     … +3 lines (ctrl+o to expand)
+
+● Imports thành công — lỗi chỉ là encoding console Windows (Unicode tiếng Việt).
+   Xác nhận lại:
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "
+      from prompts import (RESEARCHER_SYSTEM_PROMPT, ARCHITECT_SYSTEM_PROMPT,
+      WRITER_SYSTEM_PROMPT, OPTIMIZER_SYSTEM_…)
+  ⎿  Error: Exit code 1
+     FINDSTR: Cannot open charmap\|UnicodeEncode\|cp1252
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "import sys;
+      sys.stdout.reconfigure(encoding='utf-8'); from agents.master_agent import
+      MasterAgent; from agents.r…)
+  ⎿  ALL IMPORTS OK
+     6/6 agents loaded
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python main.py --help 2>&1)
+  ⎿  Error: Exit code 1
+     Traceback (most recent call last):
+       File "D:\Claude Code\seo-workspace\main.py", line 171, in <module>
+         main()
+         ~~~~^^
+       File "D:\Claude Code\seo-workspace\main.py", line 150, in main
+         args = parser.parse_args()
+       File 
+     "C:\Users\duong\AppData\Local\Python\pythoncore-3.14-64\Lib\argparse.py", 
+     line 2005, in parse_args
+         args, argv = self.parse_known_args(args, namespace)
+                      ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+
+     … +27 lines (ctrl+o to expand)
+
+● Lỗi encoding Vietnamese trên Windows console. Fix main.py:
+
+● Update(seo-workspace\main.py)
+  ⎿  Added 13 lines, removed 8 lines
+       1 -"""SEO Master Agent — CLI entry point.                         
+       1 +"""SEO Master Agent -- CLI entry point.                        
+       2  
+       3 -Cách dùng:                                                     
+       4 -  # Full pipeline                                              
+       5 -  python main.py full --niche "phòng họp trực tuyến" --keywords
+         - "phòng họp trực tuyến,video conference" --domain example.com  
+       6 -                                                               
+       7 -  # Từng sub-agent riêng lẻ                                    
+       8 -  python main.py research  --niche "phòng họp trực tuyến" --key
+         -words "phòng họp trực tuyến"                                   
+       9 -  python main.py architect --topic "phòng họp trực tuyến"      
+       3 +Usage:                                                         
+       4 +  python main.py full      --niche "phong hop truc tuyen" --key
+         +words "phong hop,video conference" --domain example.com        
+       5 +  python main.py research  --niche "phong hop truc tuyen" --key
+         +words "phong hop truc tuyen"                                   
+       6 +  python main.py architect --topic "phong hop truc tuyen"      
+       7    python main.py write     --brief output/briefs/ten-bai.md
+       8    python main.py write     --all
+       9    python main.py write     --improve output/articles/ten-bai.md
+     ...
+      14  import sys
+      15  from pathlib import Path
+      16  
+      17 +# Fix Unicode output on Windows console                        
+      18 +if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-
+         +8":                                                            
+      19 +    try:                                                       
+      20 +        sys.stdout.reconfigure(encoding="utf-8")               
+      21 +        sys.stderr.reconfigure(encoding="utf-8")               
+      22 +    except AttributeError:                                     
+      23 +        pass                                                   
+      24 +                                                               
+      25  sys.path.insert(0, str(Path(__file__).parent))
+      26  
+      27  from config import validate_env
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python main.py --help 2>&1)
+  ⎿  usage: main.py [-h] COMMAND ...
+
+     SEO Master Agent — Tự động hóa toàn bộ quy trình SEO
+     … +22 lines (ctrl+o to expand)
+
+● CLI hoạt động hoàn hảo. Kiểm tra thêm sub-commands:
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python main.py full --help 2>&1 &&
+      echo "---" && python main.py write --help 2>&1)
+  ⎿  usage: main.py full [-h] --niche NICHE --keywords KEYWORDS --domain DO
+     MAIN
+                         [--competitors COMPETITORS] [--market MARKET] [--n
+     … +19 lines (ctrl+o to expand)
+
+● Tất cả hoạt động. Cuối cùng cập nhật CLAUDE.md để phản ánh hệ thống agent mới:
+
+  Read 1 file (ctrl+o to expand)
+
+● Update(seo-workspace\CLAUDE.md)
+  ⎿  Added 58 lines, removed 1 line
+       1  # SEO Workspace — Claude Code
+       2  
+       3 -Workspace tự động hóa SEO website. Gồm 11 skill độc lập, có thể
+         - chạy riêng lẻ hoặc kết hợp thành pipeline hoàn chỉnh.         
+       3 +Workspace tự động hóa SEO website với 2 cách sử dụng:          
+       4  
+       5 +1. **Python Agent System** (tự động hóa hoàn toàn) — `python ma
+         +in.py`                                                         
+       6 +2. **Claude Skills** (thủ công qua Claude Code) — gọi tên skill
+         + bên dưới                                                      
+       7 +                                                               
+       8 +---                                                            
+       9 +                                                               
+      10 +## Agent System (Tự động hóa Python)                           
+      11 +                                                               
+      12 +### Setup một lần                                              
+      13 +```bash                                                        
+      14 +cd "D:\Claude Code\seo-workspace"                              
+      15 +python -m pip install -r scripts/requirements.txt              
+      16 +# Thêm ANTHROPIC_API_KEY và SERPAPI_KEY vào .env               
+      17 +```                                                            
+      18 +                                                               
+      19 +### Lệnh CLI                                                   
+      20 +                                                               
+      21 +```bash                                                        
+      22 +# Full pipeline (Research → Architect → Write → Optimize → Moni
+         +tor)                                                           
+      23 +python main.py full --niche "phòng họp trực tuyến" --keywords "
+         +phòng họp trực tuyến,video conference" --domain example.com    
+      24 +                                                               
+      25 +# Từng sub-agent riêng lẻ                                      
+      26 +python main.py research  --niche "phòng họp trực tuyến" --keywo
+         +rds "phòng họp trực tuyến"                                     
+      27 +python main.py architect --topic "phòng họp trực tuyến"        
+      28 +python main.py write     --brief output/briefs/ten-bai.md  # 1 
+         +bài                                                            
+      29 +python main.py write     --all                              # t
+         +ất cả briefs                                                   
+      30 +python main.py write     --improve output/articles/bai.md  # cả
+         +i thiện bài có sẵn                                             
+      31 +python main.py optimize  --domain example.com                  
+      32 +python main.py monitor   --domain example.com --keywords "kw1,k
+         +w2"                                                            
+      33 +```                                                            
+      34 +                                                               
+      35 +### Cấu trúc Agent (5 Sub-Agents + 1 Master)                   
+      36 +                                                               
+      37 +| Agent | File | Chức năng |                                   
+      38 +|-------|------|-----------|                                   
+      39 +| Sub-Agent 1 | `agents/researcher_agent.py` | Keyword research
+         +, SERP, competitor analysis |                                  
+      40 +| Sub-Agent 2 | `agents/architect_agent.py` | Topical map, clus
+         +ters, content briefs |                                         
+      41 +| Sub-Agent 5 | `agents/writer_agent.py` | Viết bài SEO hoàn ch
+         +ỉnh từ briefs |                                                
+      42 +| Sub-Agent 3 | `agents/optimizer_agent.py` | On-page + technic
+         +al SEO audit |                                                 
+      43 +| Sub-Agent 4 | `agents/monitor_agent.py` | Rank tracking, algo
+         +rithm monitor, báo cáo |                                       
+      44 +| Master | `agents/master_agent.py` | Điều phối toàn bộ pipelin
+         +e |                                                            
+      45 +                                                               
+      46 +### Data Flow                                                  
+      47 +```                                                            
+      48 +[Input: niche, keywords, domain]                               
+      49 +    → output/keyword_strategy.md/json   (Sub-Agent 1)          
+      50 +    → output/topical_map.md/json        (Sub-Agent 2)          
+      51 +    → output/briefs/*.md                (Sub-Agent 2)          
+      52 +    → output/articles/*.md              (Sub-Agent 5)          
+      53 +    → output/audit_report.md            (Sub-Agent 3)          
+      54 +    → output/reports/weekly_*.md        (Sub-Agent 4)          
+      55 +    → output/master_report_*.md         (Master)               
+      56 +```                                                            
+      57 +                                                               
+      58 +---                                                            
+      59 +                                                               
+      60 +## Claude Skills (Thủ công)                                    
+      61 +                                                               
+      62  ## Cách sử dụng skill
+      63  
+      64  Gọi tên skill và cung cấp đầu vào theo format quy định trong fi
+          le skill tương ứng.
+● Thêm content-writer skill vào bảng skills:
+
+● Update(seo-workspace\CLAUDE.md)
+  ⎿  Added 3 lines, removed 2 lines
+      87  | # | Skill | File | Mô tả ngắn |
+      88  |---|-------|------|------------|
+      89  | 6 | `content-brief-generator` | skills/content-brief-generato
+          r.md | Tạo content brief chuẩn SEO cho writer/AI |
+      90 -| 7 | `on-page-optimizer` | skills/on-page-optimizer.md | Audit
+         - & tối ưu on-page cho URL cụ thể |                             
+      91 -| 8 | `technical-seo-audit` | skills/technical-seo-audit.md | P
+         -hát hiện lỗi kỹ thuật crawl/indexing |                         
+      90 +| 7 | `content-writer` | skills/content-writer.md | Viết bài SE
+         +O hoàn chỉnh từ brief (E-E-A-T) |                              
+      91 +| 8 | `on-page-optimizer` | skills/on-page-optimizer.md | Audit
+         + & tối ưu on-page cho URL cụ thể |                             
+      92 +| 9 | `technical-seo-audit` | skills/technical-seo-audit.md | P
+         +hát hiện lỗi kỹ thuật crawl/indexing |                         
+      93  
+      94  ### Lớp 3: Theo dõi & Báo cáo (Monitoring & Reporting)
+      95  
+
+● Giờ kiểm tra cấu trúc file cuối cùng:
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "
+      import sys…)
+  ⎿  === FILE CHECKLIST ===
+       OK    config.py                                                (914
+     bytes)
+     … +20 lines (ctrl+o to expand)
+
+● 19/19 files tạo thành công. Lưu context vào memory:
+
+  Recalled 1 memory, wrote 2 memories (ctrl+o to expand)
+
+● Triển khai hoàn thành. Đây là tóm tắt những gì đã tạo:
+
+  ---
+  Kết Quả Triển Khai
+
+  19/19 files tạo thành công trong seo-workspace/:
+
+  Nhóm: Foundation
+  Files: config.py, requirements.txt (updated)
+  Chức năng: Env vars, paths, dependencies
+  ────────────────────────────────────────
+  Nhóm: Tools
+  Files: tools/serpapi_tools.py, tools/file_tools.py
+  Chức năng: Wrappers cho SerpAPI + file I/O
+  ────────────────────────────────────────
+  Nhóm: Prompts
+  Files: 5 files prompts/*.py
+  Chức năng: System prompts cho từng sub-agent
+  ────────────────────────────────────────
+  Nhóm: Agents
+  Files: 5 sub-agents + master_agent.py
+  Chức năng: Core logic mỗi agent
+  ────────────────────────────────────────
+  Nhóm: CLI
+  Files: main.py
+  Chức năng: Entry point với 6 sub-commands
+  ────────────────────────────────────────
+  Nhóm: Skill
+  Files: skills/content-writer.md
+  Chức năng: Skill file mới cho Content Writer
+
+  Cách Dùng Ngay
+
+  Bước 1: Thêm ANTHROPIC_API_KEY vào .env:
+  ANTHROPIC_API_KEY=sk-ant-...
+
+  Bước 2: Chạy full pipeline:
+  cd "D:\Claude Code\seo-workspace"
+  python main.py full --niche "phòng họp trực tuyến" --keywords "phòng họp trực 
+  tuyến,video conference VN" --domain example.com
+
+  Hoặc chạy từng bước:
+  python main.py research  --niche "phòng họp trực tuyến" --keywords "phòng họp 
+  trực tuyến"
+  python main.py architect --topic "phòng họp trực tuyến"
+  python main.py write     --all
+  python main.py optimize  --domain example.com
+  python main.py monitor   --domain example.com --keywords "phòng họp trực 
+  tuyến"
+
+✻ Sautéed for 16m 47s
+
+❯ vì sao lại có yêu cầu ANTHROPIC_API_KEY?                                      
+
+● Vì hệ thống agent (main.py) chạy độc lập như một Python program, không phải
+  qua Claude Code.
+
+  Khi bạn chạy python main.py full ..., Python trực tiếp gọi Anthropic API qua
+  langchain_anthropic.ChatAnthropic — cần API key giống như bất kỳ app nào gọi
+  Claude API. Claude Code và Anthropic API là hai thứ tách biệt.
+
+  Lấy API key ở đâu: console.anthropic.com → Settings → API Keys → Create Key.
+
+  Nếu bạn không muốn dùng langchain_anthropic (tránh phí API riêng), tôi có thể
+  thiết kế lại hệ thống theo hướng khác — ví dụ: thay vì agent tự gọi Claude,
+  main.py chỉ chuẩn bị dữ liệu (fetch SerpAPI, đọc files, build prompt) và in ra
+   prompt sẵn sàng để bạn paste vào Claude Code. Cách này không cần
+  ANTHROPIC_API_KEY nhưng vẫn tự động hóa phần data gathering nặng nề nhất.
+
+  Bạn muốn giữ nguyên (cần API key) hay thiết kế lại theo hướng kia?
+
+✻ Sautéed for 12s
+
+❯ không dùng ANTHROPIC_API_KEY                                                  
+
+● Hiểu rồi. Sẽ thiết kế lại: Python chỉ làm data gathering + build prompts, 
+  Claude Code làm phần AI analysis. Không cần ANTHROPIC_API_KEY.
+
+  Flow mới:
+  python main.py research --keywords "..."
+    → fetch SerpAPI data
+    → build complete prompt file: output/prompts/researcher_input.md
+    → print: "Tell Claude: process output/prompts/researcher_input.md"
+
+  Claude Code reads the prompt file → analyzes → saves
+  output/keyword_strategy.md
+
+  Sẽ refactor lại toàn bộ agents. Bắt đầu:
+
+● Update(seo-workspace\scripts\requirements.txt)
+  ⎿  Removed 6 lines
+      1  google-search-results>=2.4.2
+      2  python-dotenv>=1.0.0
+      3 -langchain>=0.3.0                                                
+      4 -langchain-anthropic>=0.3.0                                      
+      5 -langchain-core>=0.3.0                                           
+      6 -anthropic>=0.40.0                                               
+      7 -pydantic>=2.0.0                                                 
+      8 -streamlit>=1.40.0                                               
+
+● Update(seo-workspace\config.py)
+  ⎿  Added 6 lines, removed 9 lines
+       9  
+      10  load_dotenv(BASE_DIR / ".env")
+      11  
+      12 -ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")    
+      12  SERPAPI_KEY: str = os.getenv("SERPAPI_KEY", "")
+      13  
+      15 -MODEL = "claude-sonnet-4-6"                                    
+      16 -MAX_TOKENS = 8192                                              
+      17 -                                                               
+      14  OUTPUT_DIR    = BASE_DIR / "output"
+      15  BRIEFS_DIR    = OUTPUT_DIR / "briefs"
+      16  ARTICLES_DIR  = OUTPUT_DIR / "articles"
+      17  REPORTS_DIR   = OUTPUT_DIR / "reports"
+      18 +PROMPTS_DIR   = OUTPUT_DIR / "prompts"                         
+      19  STANDARDS_DIR = BASE_DIR / "standards"
+      20  SKILLS_DIR    = BASE_DIR / "skills"
+      21  
+      22  
+      23  def validate_env() -> bool:
+      27 -    missing = [v for v in ("ANTHROPIC_API_KEY", "SERPAPI_KEY") 
+         -if not os.getenv(v)]                                           
+      28 -    if missing:                                                
+      29 -        print(f"[WARNING] Thiếu env vars: {', '.join(missing)}"
+         -)                                                              
+      30 -        print(f"  → Thêm vào: {BASE_DIR / '.env'}")            
+      31 -    return len(missing) == 0                                   
+      24 +    if not SERPAPI_KEY:                                        
+      25 +        print(f"[WARNING] Thiếu SERPAPI_KEY trong .env")       
+      26 +        print(f"  → Thêm SERPAPI_KEY vào: {BASE_DIR / '.env'}")
+      27 +        return False                                           
+      28 +    return True                                                
+
+● Update(seo-workspace\.env)
+  ⎿  Removed 1 line
+      1  SERPAPI_KEY=95fccd06881dbf4d50415e45e10cf8146a5fda4f389104f2857f
+         4c7135f50c90
+      2 -ANTHROPIC_API_KEY=your_anthropic_api_key_here                   
+
+● Update(seo-workspace\.env.example)
+  ⎿  Added 1 line, removed 4 lines
+      1 -# Đổi tên file này thành .env và điền API keys của bạn          
+      1 +# Đổi tên file này thành .env và điền API key của bạn           
+      2  # SerpAPI: https://serpapi.com/manage-api-key
+      3  SERPAPI_KEY=your_serpapi_key_here
+      4 -                                                                
+      5 -# Anthropic: https://console.anthropic.com/settings/api-keys    
+      6 -ANTHROPIC_API_KEY=your_anthropic_api_key_here                   
+
+● Giờ viết lại toàn bộ 6 agent files — bỏ hoàn toàn LangChain/ChatAnthropic,
+  thay bằng prompt builder:
+
+● Write(seo-workspace\agents\researcher_agent.py)
+  ⎿  Added 76 lines, removed 65 lines
+      1 -"""Sub-Agent 1: Keyword & Market Researcher."""                 
+      1 +"""Sub-Agent 1: Keyword & Market Researcher.                    
+      2 +                                                                
+      3 +Chức năng: Thu thập dữ liệu SerpAPI và build prompt sẵn sàng cho
+        + Claude Code xử lý.                                             
+      4 +Output: output/prompts/researcher_input.md  +  output/research_d
+        +ata.json                                                        
+      5 +"""                                                             
+      6  import json
+      7  import sys
+      8  from datetime import datetime
+     ...
+      10  
+      11  sys.path.insert(0, str(Path(__file__).parent.parent))
+      12  
+       9 -from langchain_anthropic import ChatAnthropic                  
+      10 -from langchain_core.messages import HumanMessage, SystemMessage
+      11 -                                                               
+      12 -from config import ANTHROPIC_API_KEY, MAX_TOKENS, MODEL, OUTPUT
+         -_DIR                                                           
+      13 +from config import OUTPUT_DIR, PROMPTS_DIR, STANDARDS_DIR      
+      14  from prompts.researcher_prompt import RESEARCHER_SYSTEM_PROMPT
+      15  from tools.file_tools import save_json, save_markdown
+      16  from tools.serpapi_tools import (
+     ...
+      23  
+      24  
+      25  class ResearcherAgent:
+      25 -    """Sub-Agent 1: Nghiên cứu từ khóa, phân tích thị trường và
+         - SERP."""                                                      
+      26 +    """Sub-Agent 1: Fetch SerpAPI data → build researcher promp
+         +t cho Claude Code."""                                          
+      27  
+      27 -    def __init__(self):                                        
+      28 -        self.name = "Sub-Agent 1: Researcher"                  
+      29 -        self.llm = ChatAnthropic(                              
+      30 -            model=MODEL,                                       
+      31 -            api_key=ANTHROPIC_API_KEY,                         
+      32 -            max_tokens=MAX_TOKENS,                             
+      33 -        )                                                      
+      28 +    name = "Sub-Agent 1: Researcher"                           
+      29  
+      30      def run(
+      31          self,
+     ...
+       35          market: str = "vn",
+       36      ) -> dict:
+       37          print(f"\n{'='*60}")
+       43 -        print(f"[{self.name}] Bắt đầu...")                    
+       44 -        print(f"  Niche     : {niche}")                       
+       45 -        print(f"  Keywords  : {seed_keywords}")               
+       46 -        print(f"  Market    : {market.upper()}")              
+       38 +        print(f"[{self.name}] Thu thập dữ liệu...")           
+       39 +        print(f"  Niche    : {niche}")                        
+       40 +        print(f"  Keywords : {seed_keywords}")                
+       41 +        print(f"  Market   : {market.upper()}")               
+       42  
+       43          keyword_data: dict = {}
+       44          serp_data: dict = {}
+       45          competitor_data: list = []
+       46  
+       47          for kw in seed_keywords[:3]:
+       53 -            print(f"  → Keyword research : {kw}")             
+       48 +            print(f"  → Keyword expand : {kw}")               
+       49              try:
+       50                  keyword_data[kw] = fetch_keyword_research_data
+           (kw, market)
+       51              except Exception as exc:
+       57 -                print(f"    [WARNING] SerpAPI lỗi cho '{kw}': 
+          -{exc}")                                                       
+       52 +                print(f"    [WARNING] {exc}")                 
+       53                  keyword_data[kw] = {"error": str(exc), "seed":
+            kw}
+       54  
+       60 -            print(f"  → SERP analysis    : {kw}")             
+       55 +            print(f"  → SERP fetch     : {kw}")               
+       56              try:
+       57                  serp_data[kw] = fetch_serp_data(kw, market)
+       58              except Exception as exc:
+       64 -                print(f"    [WARNING] SERP lỗi cho '{kw}': {ex
+          -c}")                                                          
+       59 +                print(f"    [WARNING] {exc}")                 
+       60                  serp_data[kw] = {"error": str(exc), "keyword":
+            kw}
+       61  
+       62          if competitor_urls:
+       63              for url in competitor_urls[:3]:
+       64                  domain = url.replace("https://", "").replace("
+           http://", "").split("/")[0]
+       70 -                print(f"  → Competitor       : {domain}")     
+       65 +                print(f"  → Competitor     : {domain}")       
+       66                  try:
+       72 -                    pages = fetch_competitor_pages(domain, lim
+          -it=15)                                                        
+       73 -                    competitor_data.extend(pages)             
+       67 +                    competitor_data.extend(fetch_competitor_pa
+          +ges(domain, limit=15))                                        
+       68                  except Exception as exc:
+       75 -                    print(f"    [WARNING] Competitor lỗi '{dom
+          -ain}': {exc}")                                                
+       69 +                    print(f"    [WARNING] {exc}")             
+       70  
+       77 -        data_block = (                                        
+       78 -            "### Keyword Research Data:\n"                    
+       79 -            + json.dumps(keyword_data, ensure_ascii=False, ind
+          -ent=2)[:_MAX_JSON_CHARS]                                      
+       80 -            + "\n\n### SERP Data:\n"                          
+       81 -            + json.dumps(serp_data, ensure_ascii=False, indent
+          -=2)[:_MAX_JSON_CHARS]                                         
+       82 -            + "\n\n### Competitor Pages:\n"                   
+       83 -            + json.dumps(competitor_data[:25], ensure_ascii=Fa
+          -lse, indent=2)[:2000]                                         
+       84 -        )                                                     
+       71 +        # Save raw data                                       
+       72 +        raw_data = {                                          
+       73 +            "niche": niche,                                   
+       74 +            "seed_keywords": seed_keywords,                   
+       75 +            "market": market,                                 
+       76 +            "collected_at": datetime.now().isoformat(),       
+       77 +            "keyword_research": keyword_data,                 
+       78 +            "serp_data": serp_data,                           
+       79 +            "competitor_data": competitor_data,               
+       80 +        }                                                     
+       81 +        save_json(raw_data, OUTPUT_DIR / "research_data.json")
+       82  
+       86 -        user_prompt = f"""                                    
+       87 -Niche: **{niche}**                                            
+       88 -Seed Keywords: {', '.join(seed_keywords)}                     
+       89 -Market: {market.upper()}                                      
+       90 -Ngày phân tích: {datetime.now().strftime('%Y-%m-%d')}         
+       83 +        # Build self-contained prompt for Claude Code         
+       84 +        prompt = self._build_prompt(niche, seed_keywords, mark
+          +et, keyword_data, serp_data, competitor_data)                 
+       85 +        prompt_path = PROMPTS_DIR / "researcher_input.md"     
+       86 +        save_markdown(prompt, prompt_path)                    
+       87  
+       92 -## Dữ liệu SerpAPI thực tế:                                   
+       93 -{data_block}                                                  
+       88 +        print(f"\n[{self.name}] Dữ liệu sẵn sàng!")           
+       89 +        print(f"  Raw data : output/research_data.json")      
+       90 +        print(f"  Prompt   : output/prompts/researcher_input.m
+          +d")                                                           
+       91 +        print(f"\n  --> Nói với Claude Code:")                
+       92 +        print(f'      "Đọc và xử lý output/prompts/researcher_
+          +input.md"')                                                   
+       93  
+       95 -Hãy thực hiện keyword research đầy đủ theo quy trình đã định v
+          -à tạo Keyword Strategy Report hoàn chỉnh bằng tiếng Việt.     
+       96 -Bao gồm: bảng keyword strategy, SERP insights, competitor gaps
+          -, rising keywords, và self-evaluation score.                  
+       97 -"""                                                           
+       94 +        return {"data_file": str(OUTPUT_DIR / "research_data.j
+          +son"),                                                        
+       95 +                "prompt_file": str(prompt_path)}              
+       96  
+       99 -        print(f"  → Phân tích với Claude ({MODEL})...")       
+      100 -        response = self.llm.invoke([                          
+      101 -            SystemMessage(content=RESEARCHER_SYSTEM_PROMPT),  
+      102 -            HumanMessage(content=user_prompt),                
+      103 -        ])                                                    
+      104 -        result_md: str = response.content                     
+       97 +    def _build_prompt(self, niche, seed_keywords, market, keyw
+          +ord_data, serp_data, competitor_data) -> str:                 
+       98 +        kw_json = json.dumps(keyword_data, ensure_ascii=False,
+          + indent=2)[:_MAX_JSON_CHARS]                                  
+       99 +        serp_json = json.dumps(serp_data, ensure_ascii=False, 
+          +indent=2)[:_MAX_JSON_CHARS]                                   
+      100 +        comp_json = json.dumps(competitor_data[:25], ensure_as
+          +cii=False, indent=2)[:2000]                                   
+      101  
+      106 -        save_markdown(result_md, OUTPUT_DIR / "keyword_strateg
+          -y.md")                                                        
+      107 -        output = {                                            
+      108 -            "niche": niche,                                   
+      109 -            "seed_keywords": seed_keywords,                   
+      110 -            "market": market,                                 
+      111 -            "generated_at": datetime.now().isoformat(),       
+      112 -            "api_data": {                                     
+      113 -                "keyword_research": keyword_data,             
+      114 -                "serp_data": serp_data,                       
+      115 -                "competitor_data": competitor_data,           
+      116 -            },                                                
+      117 -            "analysis_markdown": result_md,                   
+      118 -        }                                                     
+      119 -        save_json(output, OUTPUT_DIR / "keyword_strategy.json"
+          -)                                                             
+      102 +        return f"""{RESEARCHER_SYSTEM_PROMPT}                 
+      103  
+      121 -        print(f"[{self.name}] Hoàn thành ✓  →  output/keyword_
+          -strategy.md")                                                 
+      122 -        return output                                         
+      104 +---                                                           
+      105 +                                                              
+      106 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+      107 +                                                              
+      108 +**Niche**: {niche}                                            
+      109 +**Seed Keywords**: {', '.join(seed_keywords)}                 
+      110 +**Market**: {market.upper()}                                  
+      111 +                                                              
+      112 +### Keyword Research Data (SerpAPI Autocomplete + Trends):    
+      113 +```json                                                       
+      114 +{kw_json}                                                     
+      115 +```                                                           
+      116 +                                                              
+      117 +### SERP Data (Top 10 + Features):                            
+      118 +```json                                                       
+      119 +{serp_json}                                                   
+      120 +```                                                           
+      121 +                                                              
+      122 +### Competitor Pages:                                         
+      123 +```json                                                       
+      124 +{comp_json}                                                   
+      125 +```                                                           
+      126 +                                                              
+      127 +---                                                           
+      128 +                                                              
+      129 +## NHIỆM VỤ                                                   
+      130 +                                                              
+      131 +Phân tích toàn bộ dữ liệu trên và tạo **Keyword Strategy Repor
+          +t** hoàn chỉnh bằng tiếng Việt.                               
+      132 +Sau khi hoàn thành, lưu kết quả vào: `output/keyword_strategy.
+          +md`                                                           
+      133 +"""                                                           
+
+● Write(seo-workspace\agents\architect_agent.py)
+  ⎿  Added 42 lines, removed 115 lines
+        1 -"""Sub-Agent 2: Content Architect — topical map, clusters, con
+          -tent briefs."""                                               
+        2 -import json                                                   
+        3 -import re                                                     
+        1 +"""Sub-Agent 2: Content Architect.                            
+        2 +                                                              
+        3 +Chức năng: Đọc keyword strategy → build prompt topical map + c
+          +ontent briefs cho Claude Code.                                
+        4 +Output: output/prompts/architect_input.md                     
+        5 +"""                                                           
+        6  import sys
+        7  from datetime import datetime
+        8  from pathlib import Path
+        9  
+       10  sys.path.insert(0, str(Path(__file__).parent.parent))
+       11  
+       10 -from langchain_anthropic import ChatAnthropic                 
+       11 -from langchain_core.messages import HumanMessage, SystemMessag
+          -e                                                             
+       12 -                                                              
+       13 -from config import (                                          
+       14 -    ANTHROPIC_API_KEY,                                        
+       15 -    BRIEFS_DIR,                                               
+       16 -    MAX_TOKENS,                                               
+       17 -    MODEL,                                                    
+       18 -    OUTPUT_DIR,                                               
+       19 -    STANDARDS_DIR,                                            
+       20 -)                                                             
+       12 +from config import OUTPUT_DIR, PROMPTS_DIR, STANDARDS_DIR     
+       13  from prompts.architect_prompt import ARCHITECT_SYSTEM_PROMPT
+       22 -from tools.file_tools import load_file, load_json, save_json, 
+          -save_markdown                                                 
+       14 +from tools.file_tools import load_file, load_json, save_markdo
+          +wn                                                            
+       15  
+       16  
+       25 -def _slug(text: str) -> str:                                  
+       26 -    text = text.lower().strip()                               
+       27 -    text = re.sub(r"[^\w\s-]", "", text)                      
+       28 -    text = re.sub(r"[\s_]+", "-", text)                       
+       29 -    return text[:60]                                          
+       30 -                                                              
+       31 -                                                              
+       17  class ArchitectAgent:
+       33 -    """Sub-Agent 2: Xây dựng topical map, topic clusters và co
+          -ntent briefs."""                                              
+       18 +    """Sub-Agent 2: Đọc keyword strategy → build architect pro
+          +mpt cho Claude Code."""                                       
+       19  
+       35 -    def __init__(self):                                       
+       36 -        self.name = "Sub-Agent 2: Architect"                  
+       37 -        self.llm = ChatAnthropic(                             
+       38 -            model=MODEL,                                      
+       39 -            api_key=ANTHROPIC_API_KEY,                        
+       40 -            max_tokens=MAX_TOKENS,                            
+       41 -        )                                                     
+       20 +    name = "Sub-Agent 2: Architect"                           
+       21  
+       43 -    def run(self, seed_topic: str, keyword_strategy: dict | No
+          -ne = None) -> dict:                                           
+       22 +    def run(self, seed_topic: str) -> dict:                   
+       23          print(f"\n{'='*60}")
+       45 -        print(f"[{self.name}] Bắt đầu...")                    
+       24 +        print(f"[{self.name}] Chuẩn bị dữ liệu kiến trúc nội d
+          +ung...")                                                      
+       25          print(f"  Seed topic: {seed_topic}")
+       26  
+       48 -        if keyword_strategy is None:                          
+       49 -            print("  → Đọc keyword_strategy.json từ output/...
+          -")                                                            
+       50 -            keyword_strategy = load_json(OUTPUT_DIR / "keyword
+          -_strategy.json")                                              
+       27 +        # Load existing data                                  
+       28 +        keyword_strategy_md = load_file(OUTPUT_DIR / "keyword_
+          +strategy.md")                                                 
+       29 +        if not keyword_strategy_md:                           
+       30 +            keyword_strategy_md = "(Chưa có keyword strategy —
+          + hãy chạy Sub-Agent 1 trước)"                                 
+       31 +            print("  [WARNING] Không tìm thấy output/keyword_s
+          +trategy.md")                                                  
+       32  
+       52 -        strategy_md = keyword_strategy.get("analysis_markdown"
+          -, "")                                                         
+       53 -        if not strategy_md and (OUTPUT_DIR / "keyword_strategy
+          -.md").exists():                                               
+       54 -            strategy_md = load_file(OUTPUT_DIR / "keyword_stra
+          -tegy.md")                                                     
+       55 -                                                              
+       33          standards_topical = load_file(STANDARDS_DIR / "topical
+           -authority-standards.md")
+       34          standards_content = load_file(STANDARDS_DIR / "content
+           -seo-standards.md")
+       35  
+       59 -        # Phase 1: Build topical map + cluster map            
+       60 -        print("  → Phase 1: Xây dựng topical map & cluster map
+          -...")                                                         
+       61 -        phase1_prompt = f"""                                  
+       62 -Seed Topic: **{seed_topic}**                                  
+       63 -Ngày: {datetime.now().strftime('%Y-%m-%d')}                   
+       36 +        prompt = self._build_prompt(seed_topic, keyword_strate
+          +gy_md, standards_topical, standards_content)                  
+       37 +        prompt_path = PROMPTS_DIR / "architect_input.md"      
+       38 +        save_markdown(prompt, prompt_path)                    
+       39  
+       65 -## Keyword Strategy (từ Sub-Agent 1):                         
+       66 -{strategy_md[:6000]}                                          
+       40 +        print(f"\n[{self.name}] Prompt sẵn sàng!")            
+       41 +        print(f"  Prompt : output/prompts/architect_input.md")
+       42 +        print(f"\n  --> Nói với Claude Code:")                
+       43 +        print(f'      "Đọc và xử lý output/prompts/architect_i
+          +nput.md"')                                                    
+       44  
+       68 -## Tiêu chuẩn tham chiếu:                                     
+       69 -### topical-authority-standards.md (tóm tắt):                 
+       70 -{standards_topical[:2000]}                                    
+       45 +        return {"prompt_file": str(prompt_path)}              
+       46  
+       72 -Nhiệm vụ Phase 1:                                             
+       73 -1. Xây dựng Topical Map 3 cấp đầy đủ (Main Topics → Sub-topics
+          - → Micro-topics)                                              
+       74 -2. Tính Coverage Score (giả sử website mới = 0% hiện tại)     
+       75 -3. Thiết kế Topic Cluster map cho 2 Main Topics ưu tiên nhất (
+          -hub-and-spoke)                                                
+       76 -4. Internal Linking Plan cho mỗi cluster                      
+       47 +    def _build_prompt(self, seed_topic, keyword_strategy_md, s
+          +tandards_topical, standards_content) -> str:                  
+       48 +        return f"""{ARCHITECT_SYSTEM_PROMPT}                  
+       49  
+       78 -Trả về output dạng Markdown gồm: topical_map.md và cluster_map
+          -.md.                                                          
+       79 -"""                                                           
+       80 -        response1 = self.llm.invoke([                         
+       81 -            SystemMessage(content=ARCHITECT_SYSTEM_PROMPT),   
+       82 -            HumanMessage(content=phase1_prompt),              
+       83 -        ])                                                    
+       84 -        architecture_md: str = response1.content              
+       50 +---                                                           
+       51  
+       86 -        save_markdown(architecture_md, OUTPUT_DIR / "topical_m
+          -ap.md")                                                       
+       52 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+       53  
+       88 -        # Phase 2: Generate content briefs for Pillar Pages + 
+          -top Clusters                                                  
+       89 -        print("  → Phase 2: Tạo content briefs...")           
+       90 -        phase2_prompt = f"""                                  
+       91 -Seed Topic: **{seed_topic}**                                  
+       54 +**Seed Topic**: {seed_topic}                                  
+       55  
+       93 -## Topical Map & Cluster Structure (vừa tạo):                 
+       94 -{architecture_md[:4000]}                                      
+       56 +### Keyword Strategy (từ Sub-Agent 1):                        
+       57 +{keyword_strategy_md[:6000]}                                  
+       58  
+       96 -## Keyword Strategy:                                          
+       97 -{strategy_md[:3000]}                                          
+       59 +### Tiêu chuẩn Topical Authority:                             
+       60 +{standards_topical[:2000]}                                    
+       61  
+       99 -## Content Standards:                                         
+       62 +### Tiêu chuẩn Content SEO:                                   
+       63  {standards_content[:1500]}
+       64  
+      102 -Nhiệm vụ Phase 2:                                             
+      103 -Tạo Content Brief đầy đủ cho:                                 
+      104 -1. TẤT CẢ Pillar Pages (cấp 2 — Sub-topics)                   
+      105 -2. Top 5 Cluster Pages có priority P1 nhất                    
+       65 +---                                                           
+       66  
+      107 -Mỗi brief phải bao gồm:                                       
+      108 -- Meta title (≤60 ký tự), meta description (120-160 ký tự), UR
+          -L slug                                                        
+      109 -- H1-H3 outline đầy đủ với word count target                  
+      110 -- Internal links plan (3-5 links với anchor text cụ thể)      
+      111 -- Semantic terms cần có (10-15 terms)                         
+      112 -- Schema markup recommendation                                
+       67 +## NHIỆM VỤ                                                   
+       68  
+      114 -Format: dùng separator "---BRIEF: [slug]---" để tách các brief
+          -s.                                                            
+      115 -"""                                                           
+      116 -        response2 = self.llm.invoke([                         
+      117 -            SystemMessage(content=ARCHITECT_SYSTEM_PROMPT),   
+      118 -            HumanMessage(content=phase2_prompt),              
+      119 -        ])                                                    
+      120 -        briefs_raw: str = response2.content                   
+       69 +**Phase 1:** Xây dựng Topical Map 3 cấp + Topic Cluster maps. 
+       70 +Lưu kết quả vào: `output/topical_map.md`                      
+       71  
+      122 -        # Split and save individual briefs                    
+      123 -        brief_files: list = []                                
+      124 -        sections = re.split(r"---BRIEF:\s*([^-]+)---", briefs_
+          -raw)                                                          
+      125 -        if len(sections) > 1:                                 
+      126 -            for i in range(1, len(sections), 2):              
+      127 -                brief_slug = _slug(sections[i].strip())       
+      128 -                brief_content = sections[i + 1].strip() if i +
+          - 1 < len(sections) else ""                                    
+      129 -                if brief_content:                             
+      130 -                    brief_path = BRIEFS_DIR / f"{brief_slug}.m
+          -d"                                                            
+      131 -                    save_markdown(brief_content, brief_path)  
+      132 -                    brief_files.append(str(brief_path))       
+      133 -        else:                                                 
+      134 -            # No separators found — save as single file       
+      135 -            save_markdown(briefs_raw, BRIEFS_DIR / f"{_slug(se
+          -ed_topic)}-briefs.md")                                        
+      136 -            brief_files.append(str(BRIEFS_DIR / f"{_slug(seed_
+          -topic)}-briefs.md"))                                          
+      137 -                                                              
+      138 -        output = {                                            
+      139 -            "seed_topic": seed_topic,                         
+      140 -            "generated_at": datetime.now().isoformat(),       
+      141 -            "architecture_markdown": architecture_md,         
+      142 -            "briefs_markdown": briefs_raw,                    
+      143 -            "brief_files": brief_files,                       
+      144 -        }                                                     
+      145 -        save_json(output, OUTPUT_DIR / "topical_map.json")    
+      146 -                                                              
+      147 -        print(f"[{self.name}] Hoàn thành ✓  →  {len(brief_file
+          -s)} briefs tạo ra")                                           
+      148 -        return output                                         
+       72 +**Phase 2:** Tạo Content Brief cho mỗi Pillar Page + top 5 Clu
+          +ster Pages.                                                   
+       73 +Lưu mỗi brief riêng vào: `output/briefs/[keyword-slug].md`    
+       74 +Dùng separator `---BRIEF: [slug]---` để phân tách các briefs t
+          +rong response.                                                
+       75 +"""                                                           
+
+● Write(seo-workspace\agents\writer_agent.py)
+  ⎿  Added 89 lines, removed 90 lines
+      1 -"""Sub-Agent 5: SEO Content Writer — viết bài chuẩn SEO từ conte
+        -nt briefs."""                                                   
+      1 +"""Sub-Agent 5: SEO Content Writer.                             
+      2 +                                                                
+      3 +Chức năng: Đọc content brief → build prompt viết bài cho Claude 
+        +Code.                                                           
+      4 +Output: output/prompts/writer_input_[slug].md                   
+      5 +"""                                                             
+      6  import re
+      7  import sys
+      8  from datetime import datetime
+     ...
+       10  
+       11  sys.path.insert(0, str(Path(__file__).parent.parent))
+       12  
+        9 -from langchain_anthropic import ChatAnthropic                 
+       10 -from langchain_core.messages import HumanMessage, SystemMessag
+          -e                                                             
+       11 -                                                              
+       12 -from config import (                                          
+       13 -    ANTHROPIC_API_KEY,                                        
+       14 -    ARTICLES_DIR,                                             
+       15 -    BRIEFS_DIR,                                               
+       16 -    MAX_TOKENS,                                               
+       17 -    MODEL,                                                    
+       18 -    OUTPUT_DIR,                                               
+       19 -    STANDARDS_DIR,                                            
+       20 -)                                                             
+       13 +from config import ARTICLES_DIR, BRIEFS_DIR, OUTPUT_DIR, PROMP
+          +TS_DIR, STANDARDS_DIR                                         
+       14  from prompts.writer_prompt import WRITER_SYSTEM_PROMPT
+       22 -from tools.file_tools import list_files, load_file, load_json,
+          - save_json, save_markdown                                     
+       15 +from tools.file_tools import list_files, load_file, save_markd
+          +own                                                           
+       16  
+       17  
+       25 -def _extract_slug(content: str, fallback: str) -> str:        
+       26 -    match = re.search(r'slug:\s*["\']?([^\s"\']+)["\']?', cont
+          -ent)                                                          
+       27 -    return match.group(1).strip() if match else fallback      
+       18 +def _slug_from_path(p: Path) -> str:                          
+       19 +    return p.stem                                             
+       20  
+       21  
+       22  class WriterAgent:
+       31 -    """Sub-Agent 5: Viết bài SEO hoàn chỉnh từ content brief."
+          -""                                                            
+       23 +    """Sub-Agent 5: Đọc brief → build writer prompt cho Claude
+          + Code."""                                                     
+       24  
+       33 -    def __init__(self):                                       
+       34 -        self.name = "Sub-Agent 5: Content Writer"             
+       35 -        self.llm = ChatAnthropic(                             
+       36 -            model=MODEL,                                      
+       37 -            api_key=ANTHROPIC_API_KEY,                        
+       38 -            max_tokens=MAX_TOKENS,                            
+       39 -        )                                                     
+       25 +    name = "Sub-Agent 5: Content Writer"                      
+       26  
+       41 -    def _write_single(self, brief_content: str, brief_name: st
+          -r, standards_ref: str) -> str:                                
+       42 -        """Viết 1 bài từ 1 brief."""                          
+       43 -        user_prompt = f"""                                    
+       44 -Ngày viết: {datetime.now().strftime('%Y-%m-%d')}              
+       45 -                                                              
+       46 -## Content Brief:                                             
+       47 -{brief_content}                                               
+       48 -                                                              
+       49 -## Tiêu chuẩn viết bài (tham chiếu):                          
+       50 -{standards_ref[:1500]}                                        
+       51 -                                                              
+       52 -Hãy viết bài hoàn chỉnh theo brief trên, bằng tiếng Việt, tuân
+          - thủ đầy đủ tiêu chuẩn SEO.                                   
+       53 -Đảm bảo bài viết tự nhiên, engaging, chuẩn E-E-A-T và sẵn sàng
+          - publish.                                                     
+       54 -Kết thúc bằng self-evaluation SEO Score (X/10) kèm checklist. 
+       55 -"""                                                           
+       56 -        response = self.llm.invoke([                          
+       57 -            SystemMessage(content=WRITER_SYSTEM_PROMPT),      
+       58 -            HumanMessage(content=user_prompt),                
+       59 -        ])                                                    
+       60 -        return response.content                               
+       61 -                                                              
+       27      def run_single(self, brief_path: str | Path) -> dict:
+       63 -        """Viết 1 bài từ brief file chỉ định."""              
+       28          brief_path = Path(brief_path)
+       29          print(f"\n{'='*60}")
+       66 -        print(f"[{self.name}] Viết bài: {brief_path.name}")   
+       30 +        print(f"[{self.name}] Chuẩn bị prompt viết bài: {brief
+          +_path.name}")                                                 
+       31  
+       32          brief_content = load_file(brief_path)
+       33          if not brief_content:
+       70 -            print(f"  [ERROR] Brief file không tìm thấy: {brie
+          -f_path}")                                                     
+       71 -            return {"error": f"Brief not found: {brief_path}"}
+       34 +            print(f"  [ERROR] Không tìm thấy: {brief_path}")  
+       35 +            return {"error": str(brief_path)}                 
+       36  
+       37          standards = load_file(STANDARDS_DIR / "content-seo-sta
+           ndards.md")
+       74 -        article_md = self._write_single(brief_content, brief_p
+          -ath.stem, standards)                                          
+       38 +        slug = _slug_from_path(brief_path)                    
+       39  
+       76 -        slug = _extract_slug(article_md, brief_path.stem)     
+       40 +        prompt = self._build_prompt(brief_content, standards, 
+          +slug)                                                         
+       41 +        prompt_path = PROMPTS_DIR / f"writer_input_{slug}.md" 
+       42 +        save_markdown(prompt, prompt_path)                    
+       43 +                                                              
+       44          out_path = ARTICLES_DIR / f"{slug}.md"
+       78 -        save_markdown(article_md, out_path)                   
+       45 +        print(f"\n[{self.name}] Prompt sẵn sàng!")            
+       46 +        print(f"  Prompt : output/prompts/writer_input_{slug}.
+          +md")                                                          
+       47 +        print(f"\n  --> Nói với Claude Code:")                
+       48 +        print(f'      "Đọc và xử lý output/prompts/writer_inpu
+          +t_{slug}.md, lưu bài vào {out_path.relative_to(out_path.parent
+          +.parent.parent)}"')                                           
+       49  
+       80 -        print(f"[{self.name}] Bài viết hoàn thành ✓  →  {out_p
+          -ath.name}")                                                   
+       81 -        return {"brief": str(brief_path), "article": str(out_p
+          -ath), "slug": slug}                                           
+       50 +        return {"brief": str(brief_path), "prompt_file": str(p
+          +rompt_path), "output": str(out_path)}                         
+       51  
+       52      def run_all(self, briefs_dir: Path | None = None) -> dict:
+       84 -        """Viết tất cả bài từ toàn bộ briefs trong thư mục."""
+       53          briefs_dir = briefs_dir or BRIEFS_DIR
+       54          brief_files = list_files(briefs_dir, "*.md")
+       55  
+       56          if not brief_files:
+       57              print(f"  [WARNING] Không có brief files trong: {b
+           riefs_dir}")
+       90 -            return {"articles_written": 0, "files": []}       
+       58 +            return {"prompts_created": 0, "files": []}        
+       59  
+       60          print(f"\n{'='*60}")
+       93 -        print(f"[{self.name}] Viết tất cả bài — {len(brief_fil
+          -es)} briefs tìm thấy")                                        
+       61 +        print(f"[{self.name}] Tạo prompts cho {len(brief_files
+          +)} briefs...")                                                
+       62  
+       63          standards = load_file(STANDARDS_DIR / "content-seo-sta
+           ndards.md")
+       64          results: list = []
+       65  
+       66          for brief_path in brief_files:
+       99 -            print(f"\n  → Brief: {brief_path.name}")          
+       67              brief_content = load_file(brief_path)
+      101 -            article_md = self._write_single(brief_content, bri
+          -ef_path.stem, standards)                                      
+      102 -            slug = _extract_slug(article_md, brief_path.stem) 
+      103 -            out_path = ARTICLES_DIR / f"{slug}.md"            
+      104 -            save_markdown(article_md, out_path)               
+      105 -            results.append({"brief": str(brief_path), "article
+          -": str(out_path), "slug": slug})                              
+      106 -            print(f"    ✓ {out_path.name}")                   
+       68 +            slug = _slug_from_path(brief_path)                
+       69 +            prompt = self._build_prompt(brief_content, standar
+          +ds, slug)                                                     
+       70 +            prompt_path = PROMPTS_DIR / f"writer_input_{slug}.
+          +md"                                                           
+       71 +            save_markdown(prompt, prompt_path)                
+       72 +            results.append({"brief": brief_path.name, "prompt"
+          +: f"output/prompts/writer_input_{slug}.md"})                  
+       73 +            print(f"  ✓ {prompt_path.name}")                  
+       74  
+      108 -        summary = {                                           
+      109 -            "generated_at": datetime.now().isoformat(),       
+      110 -            "articles_written": len(results),                 
+      111 -            "files": results,                                 
+      112 -        }                                                     
+      113 -        save_json(summary, OUTPUT_DIR / "articles_summary.json
+          -")                                                            
+       75 +        print(f"\n[{self.name}] {len(results)} prompts sẵn sàn
+          +g!")                                                          
+       76 +        print(f"\n  --> Nói với Claude Code:")                
+       77 +        print(f'      "Xử lý tất cả files trong output/prompts
+          +/ có tên bắt đầu bằng writer_input_"')                        
+       78  
+      115 -        print(f"\n[{self.name}] Hoàn thành ✓  →  {len(results)
+          -} bài đã viết")                                               
+      116 -        return summary                                        
+       79 +        return {"prompts_created": len(results), "files": resu
+          +lts}                                                          
+       80  
+       81      def run_improve(self, article_path: str | Path, feedback: 
+           str = "") -> dict:
+      119 -        """Cải thiện bài viết đã có dựa trên feedback."""     
+       82          article_path = Path(article_path)
+       83          print(f"\n{'='*60}")
+      122 -        print(f"[{self.name}] Cải thiện bài: {article_path.nam
+          -e}")                                                          
+       84 +        print(f"[{self.name}] Chuẩn bị prompt cải thiện: {arti
+          +cle_path.name}")                                              
+       85  
+       86          existing = load_file(article_path)
+       87          if not existing:
+      126 -            return {"error": f"Article not found: {article_pat
+          -h}"}                                                          
+       88 +            return {"error": str(article_path)}               
+       89  
+       90          standards = load_file(STANDARDS_DIR / "content-seo-sta
+           ndards.md")
+      129 -        user_prompt = f"""                                    
+      130 -## Bài viết hiện tại:                                         
+       91 +        slug = _slug_from_path(article_path)                  
+       92 +                                                              
+       93 +        prompt = f"""{WRITER_SYSTEM_PROMPT}                   
+       94 +                                                              
+       95 +---                                                           
+       96 +                                                              
+       97 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+       98 +                                                              
+       99 +**Nhiệm vụ**: Cải thiện bài viết đã có                        
+      100 +                                                              
+      101 +### Bài viết hiện tại:                                        
+      102  {existing[:5000]}
+      103  
+      133 -## Feedback / Yêu cầu cải thiện:                              
+      134 -{feedback if feedback else "Audit và cải thiện toàn diện — on-
+          -page SEO, E-E-A-T, readability."}                             
+      104 +### Feedback / Yêu cầu:                                       
+      105 +{feedback if feedback else "Audit và cải thiện toàn diện: on-p
+          +age SEO, E-E-A-T, readability."}                              
+      106  
+      136 -## Tiêu chuẩn:                                                
+      107 +### Tiêu chuẩn:                                               
+      108  {standards[:1000]}
+      109  
+      139 -Hãy cải thiện bài viết, giữ nguyên cấu trúc nhưng nâng cao chấ
+          -t lượng.                                                      
+      110 +---                                                           
+      111 +                                                              
+      112 +## NHIỆM VỤ                                                   
+      113 +                                                              
+      114 +Cải thiện bài viết trên, giữ nguyên cấu trúc nhưng nâng cao ch
+          +ất lượng.                                                     
+      115  Liệt kê những gì đã thay đổi ở cuối bài.
+      116 +Lưu kết quả vào: `{article_path.relative_to(article_path.paren
+          +t.parent.parent)}`                                            
+      117  """
+      142 -        response = self.llm.invoke([                          
+      143 -            SystemMessage(content=WRITER_SYSTEM_PROMPT),      
+      144 -            HumanMessage(content=user_prompt),                
+      145 -        ])                                                    
+      146 -        improved_md = response.content                        
+      147 -        save_markdown(improved_md, article_path)              
+      118 +        prompt_path = PROMPTS_DIR / f"writer_improve_{slug}.md
+          +"                                                             
+      119 +        save_markdown(prompt, prompt_path)                    
+      120  
+      149 -        print(f"[{self.name}] Cải thiện hoàn thành ✓  →  {arti
+          -cle_path.name}")                                              
+      150 -        return {"article": str(article_path), "improved": True
+          -}                                                             
+      121 +        print(f"\n[{self.name}] Prompt sẵn sàng!")            
+      122 +        print(f"  Prompt : output/prompts/writer_improve_{slug
+          +}.md")                                                        
+      123 +        print(f"\n  --> Nói với Claude Code:")                
+      124 +        print(f'      "Đọc và xử lý output/prompts/writer_impr
+          +ove_{slug}.md"')                                              
+      125 +                                                              
+      126 +        return {"article": str(article_path), "prompt_file": s
+          +tr(prompt_path)}                                              
+      127 +                                                              
+      128 +    def _build_prompt(self, brief_content: str, standards: str
+          +, slug: str) -> str:                                          
+      129 +        return f"""{WRITER_SYSTEM_PROMPT}                     
+      130 +                                                              
+      131 +---                                                           
+      132 +                                                              
+      133 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+      134 +                                                              
+      135 +### Content Brief:                                            
+      136 +{brief_content}                                               
+      137 +                                                              
+      138 +### Tiêu chuẩn viết bài (tóm tắt):                            
+      139 +{standards[:1500]}                                            
+      140 +                                                              
+      141 +---                                                           
+      142 +                                                              
+      143 +## NHIỆM VỤ                                                   
+      144 +                                                              
+      145 +Viết bài hoàn chỉnh theo brief trên bằng tiếng Việt.          
+      146 +Đảm bảo chuẩn SEO và engaging cho người đọc.                  
+      147 +Kết thúc bằng SEO Score self-evaluation (X/10).               
+      148 +Lưu kết quả vào: `output/articles/{slug}.md`                  
+      149 +"""                                                           
+
+● Write(seo-workspace\agents\optimizer_agent.py)
+  ⎿  Added 55 lines, removed 135 lines
+        1 -"""Sub-Agent 3: On-Page & Technical SEO Optimizer."""         
+        2 -import json                                                   
+        1 +"""Sub-Agent 3: On-Page & Technical SEO Optimizer.            
+        2 +                                                              
+        3 +Chức năng: Đọc articles/site info → build prompt audit cho Cla
+          +ude Code.                                                     
+        4 +Output: output/prompts/optimizer_input.md                     
+        5 +"""                                                           
+        6  import sys
+        7  from datetime import datetime
+        8  from pathlib import Path
+        9  
+       10  sys.path.insert(0, str(Path(__file__).parent.parent))
+       11  
+        9 -from langchain_anthropic import ChatAnthropic                 
+       10 -from langchain_core.messages import HumanMessage, SystemMessag
+          -e                                                             
+       11 -                                                              
+       12 -from config import (                                          
+       13 -    ANTHROPIC_API_KEY,                                        
+       14 -    ARTICLES_DIR,                                             
+       15 -    BRIEFS_DIR,                                               
+       16 -    MAX_TOKENS,                                               
+       17 -    MODEL,                                                    
+       18 -    OUTPUT_DIR,                                               
+       19 -    STANDARDS_DIR,                                            
+       20 -)                                                             
+       12 +from config import ARTICLES_DIR, BRIEFS_DIR, OUTPUT_DIR, PROMP
+          +TS_DIR, STANDARDS_DIR                                         
+       13  from prompts.optimizer_prompt import OPTIMIZER_SYSTEM_PROMPT
+       22 -from tools.file_tools import list_files, load_file, save_json,
+          - save_markdown                                                
+       14 +from tools.file_tools import list_files, load_file, save_markd
+          +own                                                           
+       15  
+       16  
+       17  class OptimizerAgent:
+       26 -    """Sub-Agent 3: Audit on-page và technical SEO, đưa ra qui
+          -ck wins."""                                                   
+       18 +    """Sub-Agent 3: Build optimizer prompt cho Claude Code."""
+       19  
+       28 -    def __init__(self):                                       
+       29 -        self.name = "Sub-Agent 3: Optimizer"                  
+       30 -        self.llm = ChatAnthropic(                             
+       31 -            model=MODEL,                                      
+       32 -            api_key=ANTHROPIC_API_KEY,                        
+       33 -            max_tokens=MAX_TOKENS,                            
+       34 -        )                                                     
+       20 +    name = "Sub-Agent 3: Optimizer"                           
+       21  
+       36 -    def run(                                                  
+       37 -        self,                                                 
+       38 -        domain: str,                                          
+       39 -        articles_dir: Path | None = None,                     
+       40 -        briefs_dir: Path | None = None,                       
+       41 -        site_info: str = "",                                  
+       42 -    ) -> dict:                                                
+       22 +    def run(self, domain: str, site_info: str = "") -> dict:  
+       23          print(f"\n{'='*60}")
+       44 -        print(f"[{self.name}] Bắt đầu audit: {domain}")       
+       24 +        print(f"[{self.name}] Chuẩn bị dữ liệu audit: {domain}
+          +")                                                            
+       25  
+       46 -        articles_dir = articles_dir or ARTICLES_DIR           
+       47 -        briefs_dir = briefs_dir or BRIEFS_DIR                 
+       26 +        # Gather content to audit                             
+       27 +        article_files = list_files(ARTICLES_DIR, "*.md")      
+       28 +        brief_files = list_files(BRIEFS_DIR, "*.md")          
+       29  
+       49 -        # Collect content to audit                            
+       50 -        article_files = list_files(articles_dir, "*.md")      
+       51 -        brief_files = list_files(briefs_dir, "*.md")          
+       52 -                                                              
+       53 -        # Gather standards                                    
+       30 +        # Load standards                                      
+       31          on_page_std = load_file(STANDARDS_DIR / "on-page-seo-s
+           tandards.md")
+       32          technical_std = load_file(STANDARDS_DIR / "technical-s
+           eo-checklist.md")
+       33  
+       57 -        # Phase 1: Technical audit                            
+       58 -        print("  → Phase 1: Technical SEO audit...")          
+       59 -        technical_prompt = f"""                               
+       60 -Domain: **{domain}**                                          
+       61 -Ngày audit: {datetime.now().strftime('%Y-%m-%d')}             
+       34 +        # Load articles content (max 3)                       
+       35 +        articles_content = ""                                 
+       36 +        source_files = article_files[:3] if article_files else
+          + brief_files[:3]                                              
+       37 +        for f in source_files:                                
+       38 +            content = load_file(f)[:2500]                     
+       39 +            articles_content += f"\n### File: {f.name}\n{conte
+          +nt}\n"                                                        
+       40  
+       63 -## Thông tin site (nếu có):                                   
+       64 -{site_info if site_info else "Không có dữ liệu crawl cụ thể — 
+          -thực hiện audit theo best practices và đưa ra checklist đầy đủ
+          -."}                                                           
+       41 +        if not articles_content:                              
+       42 +            articles_content = "(Chưa có bài viết — audit dựa 
+          +trên best practices)"                                         
+       43  
+       66 -## Technical SEO Checklist tham chiếu:                        
+       67 -{technical_std[:3000]}                                        
+       44 +        prompt = self._build_prompt(domain, site_info, article
+          +s_content, on_page_std, technical_std)                        
+       45 +        prompt_path = PROMPTS_DIR / "optimizer_input.md"      
+       46 +        save_markdown(prompt, prompt_path)                    
+       47  
+       69 -Nhiệm vụ:                                                     
+       70 -1. Thực hiện Technical SEO Audit đầy đủ theo checklist        
+       71 -2. Phân loại vấn đề: 🔴 CRITICAL / 🟡 WARNING / 🟢 INFO       
+       72 -3. Đưa ra Action Plan theo priority với ước tính thời gian sửa
+       73 -4. Liệt kê Top 5 quick wins kỹ thuật                          
+       74 -"""                                                           
+       75 -        resp_tech = self.llm.invoke([                         
+       76 -            SystemMessage(content=OPTIMIZER_SYSTEM_PROMPT),   
+       77 -            HumanMessage(content=technical_prompt),           
+       78 -        ])                                                    
+       79 -        technical_audit_md: str = resp_tech.content           
+       48 +        print(f"\n[{self.name}] Prompt sẵn sàng!")            
+       49 +        print(f"  Prompt : output/prompts/optimizer_input.md")
+       50 +        print(f"\n  --> Nói với Claude Code:")                
+       51 +        print(f'      "Đọc và xử lý output/prompts/optimizer_i
+          +nput.md"')                                                    
+       52  
+       81 -        # Phase 2: On-page audit for written articles         
+       82 -        on_page_audits: list = []                             
+       83 -        quick_wins: list = []                                 
+       53 +        return {"prompt_file": str(prompt_path)}              
+       54  
+       85 -        if article_files:                                     
+       86 -            print(f"  → Phase 2: On-page audit {len(article_fi
+          -les)} bài viết...")                                           
+       87 -            for article_path in article_files[:5]:            
+       88 -                content = load_file(article_path)[:4000]      
+       89 -                on_page_prompt = f"""                         
+       90 -File: {article_path.name}                                     
+       91 -Domain: {domain}                                              
+       55 +    def _build_prompt(self, domain, site_info, articles_conten
+          +t, on_page_std, technical_std) -> str:                        
+       56 +        return f"""{OPTIMIZER_SYSTEM_PROMPT}                  
+       57  
+       93 -## Nội dung bài viết:                                         
+       94 -{content}                                                     
+       58 +---                                                           
+       59  
+       96 -## On-Page Standards tham chiếu:                              
+       97 -{on_page_std[:2000]}                                          
+       60 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+       61  
+       99 -Thực hiện On-Page SEO Audit 9 bước, tính điểm (X/100), liệt kê
+          - CRITICAL/WARNING issues và Top 3 Quick Wins.                 
+      100 -"""                                                           
+      101 -                resp_op = self.llm.invoke([                   
+      102 -                    SystemMessage(content=OPTIMIZER_SYSTEM_PRO
+          -MPT),                                                         
+      103 -                    HumanMessage(content=on_page_prompt),     
+      104 -                ])                                            
+      105 -                audit_result = {                              
+      106 -                    "file": article_path.name,                
+      107 -                    "audit": resp_op.content,                 
+      108 -                }                                             
+      109 -                on_page_audits.append(audit_result)           
+      110 -                quick_wins.append({"file": article_path.name, 
+          -"audit_preview": resp_op.content[:500]})                      
+      111 -                print(f"    ✓ {article_path.name}")           
+      112 -        else:                                                 
+      113 -            print("  → Phase 2: Không có bài viết — audit dựa 
+          -trên content briefs...")                                      
+      114 -            if brief_files:                                   
+      115 -                for brief_path in brief_files[:3]:            
+      116 -                    content = load_file(brief_path)[:3000]    
+      117 -                    on_page_prompt = f"""                     
+      118 -Brief file: {brief_path.name}                                 
+      119 -Domain: {domain}                                              
+       62 +**Domain**: {domain}                                          
+       63  
+      121 -## Content Brief (bài chưa viết):                             
+      122 -{content}                                                     
+       64 +### Thông tin site (nếu có):                                  
+       65 +{site_info if site_info else "Không có crawl data — audit theo
+          + best practices và đưa ra checklist đầy đủ."}                 
+       66  
+      124 -## On-Page Standards:                                         
+      125 -{on_page_std[:2000]}                                          
+       67 +### Nội dung bài viết cần audit:                              
+       68 +{articles_content}                                            
+       69  
+      127 -Audit on-page cho bài SẮP viết dựa trên brief: xác định yêu cầ
+          -u phải đảm bảo và potential issues cần tránh.                 
+      128 -"""                                                           
+      129 -                    resp_op = self.llm.invoke([               
+      130 -                        SystemMessage(content=OPTIMIZER_SYSTEM
+          -_PROMPT),                                                     
+      131 -                        HumanMessage(content=on_page_prompt), 
+      132 -                    ])                                        
+      133 -                    on_page_audits.append({"file": brief_path.
+          -name, "audit": resp_op.content})                              
+       70 +### On-Page SEO Standards:                                    
+       71 +{on_page_std[:2500]}                                          
+       72  
+      135 -        # Compile audit report                                
+      136 -        audit_sections = [                                    
+      137 -            f"# SEO Audit Report: {domain}",                  
+      138 -            f"**Ngày audit**: {datetime.now().strftime('%Y-%m-
+          -%d')}",                                                       
+      139 -            f"**Số bài viết audit**: {len(on_page_audits)}",  
+      140 -            "\n---\n",                                        
+      141 -            "## Technical SEO Audit\n",                       
+      142 -            technical_audit_md,                               
+      143 -            "\n---\n",                                        
+      144 -            "## On-Page Audits\n",                            
+      145 -        ]                                                     
+      146 -        for item in on_page_audits:                           
+      147 -            audit_sections.append(f"\n### {item['file']}\n{ite
+          -m['audit']}\n")                                               
+       73 +### Technical SEO Checklist:                                  
+       74 +{technical_std[:2500]}                                        
+       75  
+      149 -        full_report = "\n".join(audit_sections)               
+      150 -        save_markdown(full_report, OUTPUT_DIR / "audit_report.
+          -md")                                                          
+      151 -        save_json(                                            
+      152 -            {                                                 
+      153 -                "domain": domain,                             
+      154 -                "generated_at": datetime.now().isoformat(),   
+      155 -                "technical_audit": technical_audit_md,        
+      156 -                "on_page_audits": on_page_audits,             
+      157 -                "quick_wins": quick_wins,                     
+      158 -            },                                                
+      159 -            OUTPUT_DIR / "quick_wins.json",                   
+      160 -        )                                                     
+       76 +---                                                           
+       77  
+      162 -        print(f"[{self.name}] Hoàn thành ✓  →  output/audit_re
+          -port.md")                                                     
+      163 -        return {                                              
+      164 -            "domain": domain,                                 
+      165 -            "audit_report": full_report,                      
+      166 -            "quick_wins": quick_wins,                         
+      167 -        }                                                     
+       78 +## NHIỆM VỤ                                                   
+       79 +                                                              
+       80 +**Phase 1:** Technical SEO Audit cho domain `{domain}`.       
+       81 +**Phase 2:** On-Page Audit cho từng bài viết ở trên (chấm điểm
+          + X/100, liệt kê CRITICAL/WARNING issues).                     
+       82 +**Phase 3:** Top 5 Quick Wins (mỗi win < 30 phút thực hiện).  
+       83 +                                                              
+       84 +Lưu kết quả vào:                                              
+       85 +- `output/audit_report.md` (báo cáo đầy đủ)                   
+       86 +- `output/quick_wins.json` (danh sách quick wins dạng JSON)   
+       87 +"""                                                           
+
+● Write(seo-workspace\agents\monitor_agent.py)
+  ⎿  Added 78 lines, removed 75 lines
+      1 -"""Sub-Agent 4: Performance Monitor & Analyst."""               
+      1 +"""Sub-Agent 4: Performance Monitor & Analyst.                  
+      2 +                                                                
+      3 +Chức năng: Fetch ranking data từ SerpAPI → build prompt báo cáo 
+        +cho Claude Code.                                                
+      4 +Output: output/prompts/monitor_input.md  +  output/rank_data.jso
+        +n                                                               
+      5 +"""                                                             
+      6  import json
+      7  import sys
+      8  from datetime import datetime
+     ...
+      10  
+      11  sys.path.insert(0, str(Path(__file__).parent.parent))
+      12  
+       9 -from langchain_anthropic import ChatAnthropic                  
+      10 -from langchain_core.messages import HumanMessage, SystemMessage
+      11 -                                                               
+      12 -from config import ANTHROPIC_API_KEY, MAX_TOKENS, MODEL, OUTPUT
+         -_DIR, REPORTS_DIR                                              
+      13 +from config import OUTPUT_DIR, PROMPTS_DIR                     
+      14  from prompts.monitor_prompt import MONITOR_SYSTEM_PROMPT
+      14 -from tools.file_tools import save_json, save_markdown          
+      15 +from tools.file_tools import load_json, save_json, save_markdow
+         +n                                                              
+      16  from tools.serpapi_tools import fetch_algorithm_data, fetch_ran
+          k_data
+      17  
+      18  _ALERT_THRESHOLD = 5
+      19  
+      20  
+      21  class MonitorAgent:
+      21 -    """Sub-Agent 4: Theo dõi ranking, phát hiện issues, tạo báo
+         - cáo."""                                                       
+      22 +    """Sub-Agent 4: Fetch rank data → build monitor prompt cho 
+         +Claude Code."""                                                
+      23  
+      23 -    def __init__(self):                                        
+      24 -        self.name = "Sub-Agent 4: Monitor"                     
+      25 -        self.llm = ChatAnthropic(                              
+      26 -            model=MODEL,                                       
+      27 -            api_key=ANTHROPIC_API_KEY,                         
+      28 -            max_tokens=MAX_TOKENS,                             
+      29 -        )                                                      
+      24 +    name = "Sub-Agent 4: Monitor"                              
+      25  
+      26      def run(
+      27          self,
+     ...
+      32          previous_rankings: dict | None = None,
+      33      ) -> dict:
+      34          print(f"\n{'='*60}")
+      40 -        print(f"[{self.name}] Bắt đầu monitoring: {domain}")   
+      35 +        print(f"[{self.name}] Thu thập dữ liệu monitoring: {dom
+         +ain}")                                                         
+      36          print(f"  Keywords  : {keywords[:5]} {'...' if len(keyw
+          ords) > 5 else ''}")
+      42 -        print(f"  Report    : {report_type}")                  
+      37  
+      44 -        # Step 1: Fetch current rankings                       
+      38 +        # Fetch current rankings                               
+      39          ranking_data: list = []
+      40          print("  → Kiểm tra ranking...")
+      41          try:
+     ...
+       44              print(f"  [WARNING] Rank check lỗi: {exc}")
+       45              ranking_data = [{"keyword": kw, "position": None, 
+           "error": str(exc)} for kw in keywords]
+       46  
+       53 -        # Step 2: Fetch algorithm update data                 
+       47 +        # Fetch algorithm data                                
+       48          algo_data: dict = {}
+       49          print("  → Kiểm tra algorithm updates...")
+       50          try:
+       57 -            niche_hint = f"{domain} niche"                    
+       58 -            algo_data = fetch_algorithm_data(keywords[:5], nic
+          -he_hint, market=market.upper())                               
+       51 +            algo_data = fetch_algorithm_data(keywords[:5], dom
+          +ain, market=market.upper())                                   
+       52          except Exception as exc:
+       53              print(f"  [WARNING] Algorithm check lỗi: {exc}")
+       54              algo_data = {"error": str(exc)}
+       55  
+       63 -        # Step 3: Detect alerts                               
+       56 +        # Detect alerts vs previous                           
+       57          alerts: list = []
+       58          if previous_rankings:
+       59              for item in ranking_data:
+       60                  kw = item.get("keyword")
+       68 -                current_pos = item.get("position")            
+       69 -                prev_pos = previous_rankings.get(kw)          
+       70 -                if current_pos and prev_pos:                  
+       71 -                    delta = int(prev_pos) - int(current_pos)  
+       61 +                curr = item.get("position")                   
+       62 +                prev = previous_rankings.get(kw)              
+       63 +                if curr and prev:                             
+       64 +                    delta = int(prev) - int(curr)             
+       65                      if delta < -_ALERT_THRESHOLD:
+       66                          alerts.append({
+       74 -                            "keyword": kw,                    
+       75 -                            "prev": prev_pos,                 
+       76 -                            "current": current_pos,           
+       67 +                            "keyword": kw, "prev": prev, "curr
+          +ent": curr,                                                   
+       68                              "delta": delta,
+       69                              "severity": "CRITICAL" if delta < 
+           -10 else "ALERT",
+       70                          })
+       71  
+       81 -        # Step 4: Call Claude to analyze and generate report  
+       82 -        print(f"  → Tạo {report_type} report với Claude ({MODE
+          -L})...")                                                      
+       83 -        user_prompt = f"""                                    
+       84 -Domain: **{domain}**                                          
+       85 -Kỳ báo cáo: {report_type.capitalize()}                        
+       86 -Ngày: {datetime.now().strftime('%Y-%m-%d')}                   
+       87 -Market: {market.upper()}                                      
+       72 +        # Save raw data                                       
+       73 +        raw_data = {                                          
+       74 +            "domain": domain,                                 
+       75 +            "market": market,                                 
+       76 +            "collected_at": datetime.now().isoformat(),       
+       77 +            "rankings": ranking_data,                         
+       78 +            "algorithm_data": algo_data,                      
+       79 +            "alerts_detected": alerts,                        
+       80 +        }                                                     
+       81 +        save_json(raw_data, OUTPUT_DIR / "rank_data.json")    
+       82  
+       89 -## Dữ liệu Ranking hiện tại:                                  
+       83 +        # Build prompt                                        
+       84 +        prompt = self._build_prompt(domain, market, report_typ
+          +e, ranking_data, previous_rankings, alerts, algo_data)        
+       85 +        prompt_path = PROMPTS_DIR / "monitor_input.md"        
+       86 +        save_markdown(prompt, prompt_path)                    
+       87 +                                                              
+       88 +        print(f"\n[{self.name}] Dữ liệu sẵn sàng!")           
+       89 +        print(f"  Raw data : output/rank_data.json")          
+       90 +        print(f"  Prompt   : output/prompts/monitor_input.md")
+       91 +        if alerts:                                            
+       92 +            print(f"  [!] {len(alerts)} alerts phát hiện — xem
+          + trong prompt")                                               
+       93 +        print(f"\n  --> Nói với Claude Code:")                
+       94 +        print(f'      "Đọc và xử lý output/prompts/monitor_inp
+          +ut.md"')                                                      
+       95 +                                                              
+       96 +        return {"data_file": str(OUTPUT_DIR / "rank_data.json"
+          +),                                                            
+       97 +                "prompt_file": str(prompt_path), "alerts": ale
+          +rts}                                                          
+       98 +                                                              
+       99 +    def _build_prompt(self, domain, market, report_type, ranki
+          +ng_data, previous_rankings, alerts, algo_data) -> str:        
+      100 +        return f"""{MONITOR_SYSTEM_PROMPT}                    
+      101 +                                                              
+      102 +---                                                           
+      103 +                                                              
+      104 +## INPUT DATA — Ngày {datetime.now().strftime('%Y-%m-%d')}    
+      105 +                                                              
+      106 +**Domain**: {domain}                                          
+      107 +**Market**: {market.upper()}                                  
+      108 +**Report type**: {report_type}                                
+      109 +                                                              
+      110 +### Ranking Data hiện tại:                                    
+      111 +```json                                                       
+      112  {json.dumps(ranking_data, ensure_ascii=False, indent=2)[:4000]
+           }
+      113 +```                                                           
+      114  
+       92 -## Dữ liệu Ranking kỳ trước:                                  
+       93 -{json.dumps(previous_rankings, ensure_ascii=False, indent=2)[:
+          -1000] if previous_rankings else "Không có dữ liệu kỳ trước — đ
+          -ây là lần track đầu tiên."}                                   
+      115 +### Ranking kỳ trước:                                         
+      116 +```json                                                       
+      117 +{json.dumps(previous_rankings, ensure_ascii=False, indent=2)[:
+          +1000] if previous_rankings else '"Không có dữ liệu kỳ trước"'}
+      118 +```                                                           
+      119  
+       95 -## Alerts phát hiện:                                          
+       96 -{json.dumps(alerts, ensure_ascii=False, indent=2) if alerts el
+          -se "Không có alerts (chưa có dữ liệu so sánh hoặc tất cả stabl
+          -e)"}                                                          
+      120 +### Alerts phát hiện tự động:                                 
+      121 +```json                                                       
+      122 +{json.dumps(alerts, ensure_ascii=False, indent=2) if alerts el
+          +se '"Không có alerts"'}                                       
+      123 +```                                                           
+      124  
+       98 -## Algorithm Update Data:                                     
+      125 +### Algorithm Update Data:                                    
+      126 +```json                                                       
+      127  {json.dumps(algo_data, ensure_ascii=False, indent=2)[:3000]}
+      128 +```                                                           
+      129  
+      101 -Hãy tạo SEO Performance Report ({report_type}) đầy đủ bằng tiế
+          -ng Việt.                                                      
+      102 -Bao gồm: executive summary, ranking overview, alerts, opportun
+          -ities, action plan.                                           
+      103 -Nếu phát hiện anomaly trend, thêm Algorithm Update Analysis.  
+      104 -"""                                                           
+      105 -        response = self.llm.invoke([                          
+      106 -            SystemMessage(content=MONITOR_SYSTEM_PROMPT),     
+      107 -            HumanMessage(content=user_prompt),                
+      108 -        ])                                                    
+      109 -        report_md: str = response.content                     
+      130 +---                                                           
+      131  
+      111 -        # Save report                                         
+      112 -        date_str = datetime.now().strftime("%Y%m%d")          
+      113 -        report_filename = f"{report_type}_{date_str}.md"      
+      114 -        save_markdown(report_md, REPORTS_DIR / report_filename
+          -)                                                             
+      132 +## NHIỆM VỤ                                                   
+      133  
+      116 -        # Save alerts JSON                                    
+      117 -        alerts_data = {                                       
+      118 -            "domain": domain,                                 
+      119 -            "generated_at": datetime.now().isoformat(),       
+      120 -            "report_type": report_type,                       
+      121 -            "alerts": alerts,                                 
+      122 -            "rankings": ranking_data,                         
+      123 -            "algorithm_data": algo_data,                      
+      124 -        }                                                     
+      125 -        save_json(alerts_data, OUTPUT_DIR / "alerts.json")    
+      134 +Tạo SEO Performance Report ({report_type}) đầy đủ bằng tiếng V
+          +iệt.                                                          
+      135 +Bao gồm: executive summary, ranking overview, alerts, opportun
+          +ities, action plan.                                           
+      136  
+      127 -        alert_count = len(alerts)                             
+      128 -        if alert_count > 0:                                   
+      129 -            print(f"  [!] {alert_count} ALERTS detected — xem 
+          -output/alerts.json")                                          
+      130 -        print(f"[{self.name}] Hoàn thành ✓  →  reports/{report
+          -_filename}")                                                  
+      131 -        return {                                              
+      132 -            "domain": domain,                                 
+      133 -            "report_type": report_type,                       
+      134 -            "report_markdown": report_md,                     
+      135 -            "alerts": alerts,                                 
+      136 -            "report_file": str(REPORTS_DIR / report_filename),
+      137 -        }                                                     
+      137 +Lưu kết quả vào:                                              
+      138 +- `output/reports/{report_type}_{datetime.now().strftime('%Y%m
+          +%d')}.md`                                                     
+      139 +- `output/alerts.json` (chỉ phần alerts dạng JSON)            
+      140 +"""                                                           
+
+● Write(seo-workspace\agents\master_agent.py)
+  ⎿  Added 52 lines, removed 198 lines
+       1 -"""Master Agent — điều phối toàn bộ SEO pipeline."""           
+       2 -import json                                                    
+       1 +"""Master Agent — điều phối toàn bộ SEO pipeline.              
+       2 +                                                               
+       3 +Không gọi AI trực tiếp. Chạy tuần tự 5 sub-agents để thu thập d
+         +ata + build prompts,                                           
+       4 +sau đó in hướng dẫn để Claude Code xử lý từng bước.            
+       5 +"""                                                            
+       6  import sys
+       4 -from datetime import datetime                                  
+       7  from pathlib import Path
+       8  
+       9  sys.path.insert(0, str(Path(__file__).parent.parent))
+      10  
+       9 -from langchain_anthropic import ChatAnthropic                  
+      10 -from langchain_core.messages import HumanMessage, SystemMessage
+      11 -                                                               
+      12 -from config import ANTHROPIC_API_KEY, MAX_TOKENS, MODEL, OUTPUT
+         -_DIR                                                           
+      13 -from tools.file_tools import load_file, save_markdown          
+      14 -                                                               
+      11  from .architect_agent import ArchitectAgent
+      12  from .monitor_agent import MonitorAgent
+      13  from .optimizer_agent import OptimizerAgent
+      14  from .researcher_agent import ResearcherAgent
+      15  from .writer_agent import WriterAgent
+      16  
+      21 -_MASTER_SYSTEM = """                                           
+      22 -Bạn là SEO Master Agent — chuyên gia SEO cấp cao, tổng hợp và đ
+         -iều phối toàn bộ SEO workflow.                                 
+      17  
+      24 -Nhiệm vụ: Tổng hợp output từ 5 sub-agents thành Master SEO Repo
+         -rt toàn diện với:                                              
+      25 -1. Executive Summary (tình trạng SEO tổng thể)                 
+      26 -2. Keyword Strategy highlights                                 
+      27 -3. Content Architecture overview                               
+      28 -4. Articles written summary                                    
+      29 -5. Audit findings + immediate actions                          
+      30 -6. Monitoring status + alerts                                  
+      31 -7. 90-Day Roadmap với milestones cụ thể                        
+      32 -"""                                                            
+      33 -                                                               
+      34 -                                                               
+      18  class MasterAgent:
+      36 -    """Orchestrator: điều phối 5 sub-agents và tạo báo cáo tổng
+         - hợp."""                                                       
+      19 +    """Orchestrator: chạy 5 sub-agents, build tất cả prompts, i
+         +n hướng dẫn cho Claude Code."""                                
+      20  
+      21      def __init__(self):
+      39 -        self.name = "Master Agent"                             
+      22          self.researcher = ResearcherAgent()
+      23          self.architect = ArchitectAgent()
+      24          self.writer = WriterAgent()
+      25          self.optimizer = OptimizerAgent()
+      26          self.monitor = MonitorAgent()
+      45 -        self.llm = ChatAnthropic(                              
+      46 -            model=MODEL,                                       
+      47 -            api_key=ANTHROPIC_API_KEY,                         
+      48 -            max_tokens=MAX_TOKENS,                             
+      49 -        )                                                      
+      27  
+      28      def run_full_pipeline(
+      29          self,
+     ...
+       34          market: str = "vn",
+       35          write_articles: bool = True,
+       36      ) -> dict:
+       60 -        """Chạy full SEO pipeline: Research → Architect → Writ
+          -e → Optimize → Monitor."""                                    
+       37          print(f"\n{'#'*60}")
+       62 -        print(f"# SEO MASTER AGENT — Full Pipeline")          
+       63 -        print(f"# Niche   : {niche}")                         
+       64 -        print(f"# Domain  : {domain}")                        
+       65 -        print(f"# Market  : {market.upper()}")                
+       38 +        print(f"# SEO MASTER AGENT — Full Pipeline (Data Colle
+          +ction)")                                                      
+       39 +        print(f"# Niche  : {niche}")                          
+       40 +        print(f"# Domain : {domain}")                         
+       41          print(f"{'#'*60}\n")
+       42  
+       68 -        results: dict = {                                     
+       69 -            "niche": niche,                                   
+       70 -            "domain": domain,                                 
+       71 -            "market": market,                                 
+       72 -            "started_at": datetime.now().isoformat(),         
+       73 -        }                                                     
+       43 +        results: dict = {}                                    
+       44          errors: list = []
+       45  
+       76 -        # Phase 1: Research (Sub-Agent 1)                     
+       77 -        print("\n[Phase 1/5] Keyword & Market Research")      
+       78 -        try:                                                  
+       79 -            research_output = self.researcher.run(            
+       80 -                seed_keywords=seed_keywords,                  
+       81 -                niche=niche,                                  
+       82 -                competitor_urls=competitor_urls,              
+       83 -                market=market,                                
+       84 -            )                                                 
+       85 -            results["research"] = {                           
+       86 -                "status": "success",                          
+       87 -                "output_file": "output/keyword_strategy.md",  
+       88 -            }                                                 
+       89 -        except Exception as exc:                              
+       90 -            print(f"[ERROR] Research phase: {exc}")           
+       91 -            errors.append(f"Research: {exc}")                 
+       92 -            research_output = {}                              
+       93 -            results["research"] = {"status": "error", "error":
+          - str(exc)}                                                    
+       46 +        steps = [                                             
+       47 +            ("Phase 1/5 — Keyword Research",   lambda: self.re
+          +searcher.run(seed_keywords, niche, competitor_urls, market)), 
+       48 +            ("Phase 2/5 — Content Architecture", lambda: self.
+          +architect.run(niche)),                                        
+       49 +            ("Phase 3/5 — Content Writing",     lambda: self.w
+          +riter.run_all() if write_articles else {"skipped": True}),    
+       50 +            ("Phase 4/5 — Optimization",        lambda: self.o
+          +ptimizer.run(domain)),                                        
+       51 +            ("Phase 5/5 — Monitoring",          lambda: self.m
+          +onitor.run(domain, seed_keywords, market)),                   
+       52 +        ]                                                     
+       53  
+       95 -        # Phase 2: Content Architecture (Sub-Agent 2)         
+       96 -        print("\n[Phase 2/5] Content Architecture")           
+       97 -        try:                                                  
+       98 -            architect_output = self.architect.run(            
+       99 -                seed_topic=niche,                             
+      100 -                keyword_strategy=research_output,             
+      101 -            )                                                 
+      102 -            results["architecture"] = {                       
+      103 -                "status": "success",                          
+      104 -                "briefs_created": len(architect_output.get("br
+          -ief_files", [])),                                             
+      105 -                "output_file": "output/topical_map.md",       
+      106 -            }                                                 
+      107 -        except Exception as exc:                              
+      108 -            print(f"[ERROR] Architecture phase: {exc}")       
+      109 -            errors.append(f"Architecture: {exc}")             
+      110 -            architect_output = {}                             
+      111 -            results["architecture"] = {"status": "error", "err
+          -or": str(exc)}                                                
+      112 -                                                              
+      113 -        # Phase 3: Content Writing (Sub-Agent 5)              
+      114 -        if write_articles:                                    
+      115 -            print("\n[Phase 3/5] Content Writing")            
+       54 +        for label, fn in steps:                               
+       55 +            print(f"\n[{label}]")                             
+       56              try:
+      117 -                writer_output = self.writer.run_all()         
+      118 -                results["writing"] = {                        
+      119 -                    "status": "success",                      
+      120 -                    "articles_written": writer_output.get("art
+          -icles_written", 0),                                           
+      121 -                }                                             
+       57 +                results[label] = fn()                         
+       58              except Exception as exc:
+      123 -                print(f"[ERROR] Writing phase: {exc}")        
+      124 -                errors.append(f"Writing: {exc}")              
+      125 -                writer_output = {}                            
+      126 -                results["writing"] = {"status": "error", "erro
+          -r": str(exc)}                                                 
+      127 -        else:                                                 
+      128 -            print("\n[Phase 3/5] Content Writing — SKIPPED (wr
+          -ite_articles=False)")                                         
+      129 -            writer_output = {}                                
+      130 -            results["writing"] = {"status": "skipped"}        
+       59 +                print(f"  [ERROR] {exc}")                     
+       60 +                errors.append(f"{label}: {exc}")              
+       61 +                results[label] = {"error": str(exc)}          
+       62  
+      132 -        # Phase 4: Optimization (Sub-Agent 3)                 
+      133 -        print("\n[Phase 4/5] On-Page & Technical Optimization"
+          -)                                                             
+      134 -        try:                                                  
+      135 -            optimizer_output = self.optimizer.run(domain=domai
+          -n)                                                            
+      136 -            results["optimization"] = {                       
+      137 -                "status": "success",                          
+      138 -                "output_file": "output/audit_report.md",      
+      139 -            }                                                 
+      140 -        except Exception as exc:                              
+      141 -            print(f"[ERROR] Optimization phase: {exc}")       
+      142 -            errors.append(f"Optimization: {exc}")             
+      143 -            optimizer_output = {}                             
+      144 -            results["optimization"] = {"status": "error", "err
+          -or": str(exc)}                                                
+       63 +        self._print_final_instructions(niche, domain, errors) 
+       64 +        return {"results": results, "errors": errors}         
+       65  
+      146 -        # Phase 5: Monitoring (Sub-Agent 4)                   
+      147 -        print("\n[Phase 5/5] Performance Monitoring")         
+      148 -        try:                                                  
+      149 -            monitor_output = self.monitor.run(                
+      150 -                domain=domain,                                
+      151 -                keywords=seed_keywords,                       
+      152 -                market=market,                                
+      153 -                report_type="weekly",                         
+      154 -            )                                                 
+      155 -            results["monitoring"] = {                         
+      156 -                "status": "success",                          
+      157 -                "alerts": len(monitor_output.get("alerts", [])
+          -),                                                            
+      158 -                "report_file": monitor_output.get("report_file
+          -", ""),                                                       
+      159 -            }                                                 
+      160 -        except Exception as exc:                              
+      161 -            print(f"[ERROR] Monitoring phase: {exc}")         
+      162 -            errors.append(f"Monitoring: {exc}")               
+      163 -            monitor_output = {}                               
+      164 -            results["monitoring"] = {"status": "error", "error
+          -": str(exc)}                                                  
+      165 -                                                              
+      166 -        # Final: Generate master report                       
+      167 -        print("\n[Master Report] Tổng hợp báo cáo cuối...")   
+      168 -        master_report = self._generate_master_report(         
+      169 -            niche, domain, market, results, errors            
+      170 -        )                                                     
+      171 -        date_str = datetime.now().strftime("%Y%m%d")          
+      172 -        save_markdown(master_report, OUTPUT_DIR / f"master_rep
+          -ort_{date_str}.md")                                           
+      173 -                                                              
+      174 -        results["completed_at"] = datetime.now().isoformat()  
+      175 -        results["errors"] = errors                            
+      176 -        results["master_report"] = f"output/master_report_{dat
+          -e_str}.md"                                                    
+      177 -                                                              
+       66 +    def _print_final_instructions(self, niche: str, domain: st
+          +r, errors: list) -> None:                                     
+       67          print(f"\n{'#'*60}")
+      179 -        print(f"# PIPELINE HOÀN THÀNH")                       
+       68 +        print("# DATA COLLECTION HOÀN THÀNH")                 
+       69          print(f"# Errors: {len(errors)}")
+      181 -        print(f"# Master report: output/master_report_{date_st
+          -r}.md")                                                       
+      182 -        print(f"{'#'*60}\n")                                  
+      183 -        return results                                        
+       70 +        print(f"{'#'*60}")                                    
+       71 +        print("""                                             
+       72 +Tất cả dữ liệu đã được thu thập. Bây giờ yêu cầu Claude Code x
+          +ử lý từng bước:                                               
+       73  
+      185 -    def _generate_master_report(                              
+      186 -        self,                                                 
+      187 -        niche: str,                                           
+      188 -        domain: str,                                          
+      189 -        market: str,                                          
+      190 -        results: dict,                                        
+      191 -        errors: list,                                         
+      192 -    ) -> str:                                                 
+      193 -        keyword_strategy = load_file(OUTPUT_DIR / "keyword_str
+          -ategy.md")                                                    
+      194 -        topical_map = load_file(OUTPUT_DIR / "topical_map.md")
+      195 -        audit_report = load_file(OUTPUT_DIR / "audit_report.md
+          -")                                                            
+       74 +BƯỚC 1 — Keyword Research:                                    
+       75 +  "Đọc và xử lý output/prompts/researcher_input.md"           
+       76  
+      197 -        user_prompt = f"""                                    
+      198 -## Pipeline Results Summary:                                  
+      199 -{json.dumps(results, ensure_ascii=False, indent=2)[:2000]}    
+       77 +BƯỚC 2 — Content Architecture:                                
+       78 +  "Đọc và xử lý output/prompts/architect_input.md"            
+       79  
+      201 -## Keyword Strategy (excerpt):                                
+      202 -{keyword_strategy[:2000]}                                     
+       80 +BƯỚC 3 — Viết bài (cho từng brief):                           
+       81 +  "Xử lý tất cả writer_input_*.md trong output/prompts/"      
+       82  
+      204 -## Topical Map (excerpt):                                     
+      205 -{topical_map[:2000]}                                          
+       83 +BƯỚC 4 — SEO Audit:                                           
+       84 +  "Đọc và xử lý output/prompts/optimizer_input.md"            
+       85  
+      207 -## Audit Report (excerpt):                                    
+      208 -{audit_report[:2000]}                                         
+       86 +BƯỚC 5 — Monitoring Report:                                   
+       87 +  "Đọc và xử lý output/prompts/monitor_input.md"              
+       88 +""")                                                          
+       89  
+      210 -## Errors:                                                    
+      211 -{errors if errors else "Không có lỗi"}                        
+       90 +    # Convenience shortcuts                                   
+       91 +    def run_research_only(self, niche, seed_keywords, market="
+          +vn"):                                                         
+       92 +        return self.researcher.run(seed_keywords, niche, marke
+          +t=market)                                                     
+       93  
+      213 -Tạo Master SEO Report tổng hợp cho:                           
+      214 -- Niche: {niche}                                              
+      215 -- Domain: {domain}                                            
+      216 -- Market: {market.upper()}                                    
+      217 -- Ngày: {datetime.now().strftime('%Y-%m-%d')}                 
+       94 +    def run_architect_only(self, seed_topic):                 
+       95 +        return self.architect.run(seed_topic)                 
+       96  
+      219 -Bao gồm: executive summary, status từng phase, key findings, 9
+          -0-day roadmap với milestones.                                 
+      220 -Viết bằng tiếng Việt, format chuyên nghiệp sẵn sàng trình bày 
+          -cho stakeholder.                                              
+      221 -"""                                                           
+      222 -        response = self.llm.invoke([                          
+      223 -            SystemMessage(content=_MASTER_SYSTEM),            
+      224 -            HumanMessage(content=user_prompt),                
+      225 -        ])                                                    
+      226 -        return response.content                               
+       97 +    def run_write_only(self, brief_path=None):                
+       98 +        return self.writer.run_single(brief_path) if brief_pat
+          +h else self.writer.run_all()                                  
+       99  
+      228 -    def run_research_only(self, niche: str, seed_keywords: lis
+          -t, market: str = "vn") -> dict:                               
+      229 -        return self.researcher.run(seed_keywords=seed_keywords
+          -, niche=niche, market=market)                                 
+      100 +    def run_optimize_only(self, domain):                      
+      101 +        return self.optimizer.run(domain)                     
+      102  
+      231 -    def run_architect_only(self, seed_topic: str) -> dict:    
+      232 -        return self.architect.run(seed_topic=seed_topic)      
+      233 -                                                              
+      234 -    def run_write_only(self, brief_path: str | None = None) ->
+          - dict:                                                        
+      235 -        if brief_path:                                        
+      236 -            return self.writer.run_single(brief_path)         
+      237 -        return self.writer.run_all()                          
+      238 -                                                              
+      239 -    def run_optimize_only(self, domain: str) -> dict:         
+      240 -        return self.optimizer.run(domain=domain)              
+      241 -                                                              
+      242 -    def run_monitor_only(                                     
+      243 -        self, domain: str, keywords: list, market: str = "vn",
+          - report_type: str = "weekly"                                  
+      244 -    ) -> dict:                                                
+      245 -        return self.monitor.run(                              
+      246 -            domain=domain,                                    
+      247 -            keywords=keywords,                                
+      248 -            market=market,                                    
+      249 -            report_type=report_type,                          
+      250 -        )                                                     
+      103 +    def run_monitor_only(self, domain, keywords, market="vn", 
+          +report_type="weekly"):                                        
+      104 +        return self.monitor.run(domain, keywords, market, repo
+          +rt_type)                                                      
+
+● Cập nhật prompts/__init__.py bỏ import không còn dùng, rồi test:
+
+● Update(seo-workspace\prompts\__init__.py)  ⎿  Added 8 lines
+       3  from .writer_prompt import WRITER_SYSTEM_PROMPT
+       4  from .optimizer_prompt import OPTIMIZER_SYSTEM_PROMPT
+       5  from .monitor_prompt import MONITOR_SYSTEM_PROMPT
+       6 +                                                               
+       7 +__all__ = [                                                    
+       8 +    "RESEARCHER_SYSTEM_PROMPT",                                
+       9 +    "ARCHITECT_SYSTEM_PROMPT",                                 
+      10 +    "WRITER_SYSTEM_PROMPT",                                    
+      11 +    "OPTIMIZER_SYSTEM_PROMPT",                                 
+      12 +    "MONITOR_SYSTEM_PROMPT",                                   
+      13 +]                                                              
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python -c "
+      import sys; sys.stdout.reconfigure(encoding='utf-8')…)
+  ⎿  config     OK — SERPAPI_KEY present: True
+     agents     OK — no LangChain/Anthropic imports
+     PROMPTS_DIR: D:\Claude Code\seo-workspace\output\prompts
+
+● Bash(cd "D:\Claude Code\seo-workspace" && python main.py --help 2>&1)
+  ⎿  usage: main.py [-h] COMMAND ...
+
+     SEO Master Agent — Tự động hóa toàn bộ quy trình SEO
+     … +22 lines (ctrl+o to expand)
+
+● Hoạt động. Cập nhật lại CLAUDE.md để giải thích đúng workflow mới:
+
+● Update(seo-workspace\CLAUDE.md)
+  ⎿  Added 1 line, removed 1 line
+      13  ```bash
+      14  cd "D:\Claude Code\seo-workspace"
+      15  python -m pip install -r scripts/requirements.txt
+      16 -# Thêm ANTHROPIC_API_KEY và SERPAPI_KEY vào .env               
+      16 +# Chỉ cần SERPAPI_KEY trong .env (không cần ANTHROPIC_API_KEY) 
+      17  ```
+      18  
+      19  ### Lệnh CLI
+
+● Update(seo-workspace\CLAUDE.md)
+  ⎿  Added 28 lines, removed 18 lines
+      32  python main.py monitor   --domain example.com --keywords "kw1,k
+          w2"
+      33  ```
+      34  
+      35 -### Cấu trúc Agent (5 Sub-Agents + 1 Master)                   
+      35 +### Kiến trúc: Python (data) + Claude Code (AI)                
+      36  
+      37 -| Agent | File | Chức năng |                                   
+      38 -|-------|------|-----------|                                   
+      39 -| Sub-Agent 1 | `agents/researcher_agent.py` | Keyword research
+         -, SERP, competitor analysis |                                  
+      40 -| Sub-Agent 2 | `agents/architect_agent.py` | Topical map, clus
+         -ters, content briefs |                                         
+      41 -| Sub-Agent 5 | `agents/writer_agent.py` | Viết bài SEO hoàn ch
+         -ỉnh từ briefs |                                                
+      42 -| Sub-Agent 3 | `agents/optimizer_agent.py` | On-page + technic
+         -al SEO audit |                                                 
+      43 -| Sub-Agent 4 | `agents/monitor_agent.py` | Rank tracking, algo
+         -rithm monitor, báo cáo |                                       
+      44 -| Master | `agents/master_agent.py` | Điều phối toàn bộ pipelin
+         -e |                                                            
+      37 +Python chỉ thu thập dữ liệu và build prompts. Claude Code đọc p
+         +rompts và tạo output.                                          
+      38 +**Không cần ANTHROPIC_API_KEY.**                               
+      39  
+      46 -### Data Flow                                                  
+      40 +| Agent | Chức năng Python | Output prompt |                   
+      41 +|-------|-----------------|---------------|                    
+      42 +| Sub-Agent 1 | Fetch SerpAPI (keywords, SERP, competitors) | `
+         +output/prompts/researcher_input.md` |                          
+      43 +| Sub-Agent 2 | Đọc keyword strategy, load standards | `output/
+         +prompts/architect_input.md` |                                  
+      44 +| Sub-Agent 5 | Đọc content briefs | `output/prompts/writer_inp
+         +ut_[slug].md` |                                                
+      45 +| Sub-Agent 3 | Đọc articles, load standards | `output/prompts/
+         +optimizer_input.md` |                                          
+      46 +| Sub-Agent 4 | Fetch ranking + algorithm data | `output/prompt
+         +s/monitor_input.md` |                                          
+      47 +| Master | Chạy tuần tự 5 agents trên | In hướng dẫn cho Claude
+         + Code |                                                        
+      48 +                                                               
+      49 +### Workflow hoàn chỉnh                                        
+      50  ```
+      48 -[Input: niche, keywords, domain]                               
+      49 -    → output/keyword_strategy.md/json   (Sub-Agent 1)          
+      50 -    → output/topical_map.md/json        (Sub-Agent 2)          
+      51 -    → output/briefs/*.md                (Sub-Agent 2)          
+      52 -    → output/articles/*.md              (Sub-Agent 5)          
+      53 -    → output/audit_report.md            (Sub-Agent 3)          
+      54 -    → output/reports/weekly_*.md        (Sub-Agent 4)          
+      55 -    → output/master_report_*.md         (Master)               
+      51 +1. python main.py research --niche "..." --keywords "..."      
+      52 +   → Thu thập SerpAPI data                                     
+      53 +   → Tạo: output/prompts/researcher_input.md                   
+      54 +   → Nói với Claude: "Đọc và xử lý output/prompts/researcher_in
+         +put.md"                                                        
+      55 +                                                               
+      56 +2. Claude Code đọc file → phân tích → lưu output/keyword_strate
+         +gy.md                                                          
+      57 +                                                               
+      58 +3. python main.py architect --topic "..."                      
+      59 +   → Đọc keyword_strategy.md, load standards                   
+      60 +   → Tạo: output/prompts/architect_input.md                    
+      61 +   → Nói với Claude: "Đọc và xử lý output/prompts/architect_inp
+         +ut.md"                                                         
+      62 +                                                               
+      63 +4. Claude Code đọc → tạo topical_map.md + briefs/*.md          
+      64 +                                                               
+      65 +... (tương tự cho write, optimize, monitor)                    
+      66  ```
+      67  
+      68  ---
+
+● Xong. Đây là kiến trúc sau khi refactor:
+
+  ---
+  Tại sao không cần ANTHROPIC_API_KEY:
+  - Python (main.py) chỉ làm phần data gathering — gọi SerpAPI, đọc files, build
+   prompts
+  - Mỗi agent tạo ra một file output/prompts/xxx_input.md — là prompt hoàn chỉnh
+   có đầy đủ dữ liệu nhúng bên trong
+  - Claude Code (chính là tôi đang chat với bạn) đọc file đó và làm phần AI
+  analysis
+
+  Workflow thực tế:
+  # Bước 1 — Python thu thập data (SerpAPI)
+  python main.py research --niche "phòng họp trực tuyến" --keywords "phòng họp 
+  trực tuyến"
+
+  # Bước 2 — Nói với tôi (Claude Code):
+  "Đọc và xử lý output/prompts/researcher_input.md"
+  # → Tôi phân tích và lưu output/keyword_strategy.md
+
+  # Bước 3 — Python chuẩn bị bước tiếp
+  python main.py architect --topic "phòng họp trực tuyến"
+
+  # Bước 4 — Nói với tôi:
+  "Đọc và xử lý output/prompts/architect_input.md"
+  # → Tôi tạo topical_map.md + briefs/*.md
+
+✻ Brewed for 3m 5s
+
+❯ chuyển các thông tin về skill, agents vào thư mục D:\Claude Code\.claude      
+
+● Để hiểu cấu trúc hiện tại, tôi xem thư mục .claude trước.
+
+● Bash(find "D:\Claude Code\.claude" -type f 2>/dev/null || dir /s /b "D:\Claude
+       Code\.claude" 2>&1)
+  ⎿  D:\Claude Code\.claude/settings.local.json
+
+  Read 1 file (ctrl+o to expand)
+
+● Hiểu rồi — sẽ tạo CLAUDE.md cấp workspace và slash commands trong
+  .claude/commands/ để có thể gọi skills/agents trực tiếp từ Claude Code.
+
+  Listed 1 directory (ctrl+o to expand)
+
+● Bash(dir "D:\Claude Code\.claude" /b 2>&1)
+  ⎿  Error: Exit code 2
+     dir: cannot access '/b': No such file or directory
+     D\:\\Claude Code\\.claude:
+     settings.local.json
+
+● Tạo thư mục commands và tất cả files:
+
+● Write(CLAUDE.md)
+  ⎿  Wrote 72 lines to CLAUDE.md
+      2 # Claude Code Workspace — D:\Claude Code
+      3 ## Dự án chính: SEO Master Agent
+      4 
+      5 Workspace tự động hóa SEO tại `seo-workspace/`. Gồm 2 lớp:
+      6 - **Python layer** (`main.py`): thu thập dữ liệu SerpAPI, build p
+        rompts sẵn sàng
+      7 - **Claude Code layer** (tôi): phân tích dữ liệu, viết nội dung, 
+        tạo báo cáo
+      8 
+      9 Chỉ cần `SERPAPI_KEY` trong `.env`. Không cần ANTHROPIC_API_KEY.
+     … +73 lines (ctrl+o to expand)
+
+● Write(.claude\commands\seo-research.md)
+  ⎿  User rejected write to .claude\commands\seo-research.md
+       1 Chạy Sub-Agent 1 (Keyword & Market Researcher) cho: $ARGUMENTS
+       2 
+       3 **Bước 1:** Chạy Python script để thu thập dữ liệu SerpAPI.
+       4 
+       5 ```bash
+       6 cd "D:\Claude Code\seo-workspace"
+       7 python main.py research --niche "$ARGUMENTS" --keywords "$ARGUME
+         NTS" --market vn
+       8 ```
+       9 
+      10 **Bước 2:** Đọc file prompt vừa được tạo và thực hiện phân tích 
+         đầy đủ:
+     … +5 lines
+
+● Write(.claude\commands\seo-architect.md)
+  ⎿  User rejected write to .claude\commands\seo-architect.md
+       1 Chạy Sub-Agent 2 (Content Architect) cho topic: $ARGUMENTS
+       2 
+       3 **Bước 1:** Chạy Python script để chuẩn bị dữ liệu kiến trúc nội
+          dung.
+       4 
+       5 ```bash
+       6 cd "D:\Claude Code\seo-workspace"
+       7 python main.py architect --topic "$ARGUMENTS"
+       8 ```
+       9 
+      10 **Bước 2:** Đọc file prompt vừa được tạo và thực hiện:
+     … +7 lines
+
+● Write(.claude\commands\seo-write.md)
+  ⎿  User rejected write to .claude\commands\seo-write.md
+       1 Chạy Sub-Agent 5 (Content Writer): $ARGUMENTS
+       2 
+       3 Nếu $ARGUMENTS trống hoặc là "all" → viết tất cả briefs.
+       4 Nếu $ARGUMENTS là đường dẫn file brief → viết 1 bài từ brief đó.
+       5 
+       6 **Bước 1:** Chạy Python script để chuẩn bị writer prompts.
+       7 
+       8 ```bash
+       9 cd "D:\Claude Code\seo-workspace"
+      10 python main.py write --all
+     … +13 lines
+
+● Write(.claude\commands\seo-optimize.md)
+  ⎿  User rejected write to .claude\commands\seo-optimize.md
+       1 Chạy Sub-Agent 3 (On-Page & Technical Optimizer) cho domain: $AR
+         GUMENTS
+       2 
+       3 **Bước 1:** Chạy Python script để chuẩn bị dữ liệu audit.
+       4 
+       5 ```bash
+       6 cd "D:\Claude Code\seo-workspace"
+       7 python main.py optimize --domain "$ARGUMENTS"
+       8 ```
+       9 
+      10 **Bước 2:** Đọc file prompt vừa được tạo và thực hiện audit:
+     … +7 lines
+
+● Write(.claude\commands\seo-monitor.md)
+  ⎿  User rejected write to .claude\commands\seo-monitor.md
+       1 Chạy Sub-Agent 4 (Performance Monitor) cho: $ARGUMENTS
+       2 
+       3 Định dạng: `domain.com keyword1,keyword2,keyword3`
+       4 
+       5 **Bước 1:** Parse input — phần đầu là domain, phần sau là keywor
+         ds cách nhau bằng dấu phẩy.
+       6 
+       7 **Bước 2:** Chạy Python script để fetch ranking data.
+       8 
+       9 ```bash
+      10 cd "D:\Claude Code\seo-workspace"
+     … +9 lines
+  ⎿  Interrupted · What should Claude do instead?
